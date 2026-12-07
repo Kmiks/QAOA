@@ -1,70 +1,147 @@
-input,value,source,reference,url,sensitivity_range,note
-hp_RL,0.46133,measured,"Boiko & Niiakyi, SSH Honeypot Botnet Dataset v2 (Zenodo 19731615)",https://zenodo.org/records/19731615,binomial n=4797,share of 4797 bot login attempts blocked
-hp_IP,0.31874,measured,"Boiko & Niiakyi, SSH Honeypot Botnet Dataset v2 (Zenodo 19731615)",https://zenodo.org/records/19731615,binomial n=4797,share of 4797 bot login attempts blocked
-hp_PW,0.9779,measured,"Boiko & Niiakyi, SSH Honeypot Botnet Dataset v2 (Zenodo 19731615)",https://zenodo.org/records/19731615,binomial n=4797,share of 4797 bot login attempts blocked
-hp_RL-IP,0.06462,measured,"Boiko & Niiakyi, SSH Honeypot Botnet Dataset v2 (Zenodo 19731615)",https://zenodo.org/records/19731615,binomial n=4797,blocked by both
-hp_RL-PW,0.46091,measured,"Boiko & Niiakyi, SSH Honeypot Botnet Dataset v2 (Zenodo 19731615)",https://zenodo.org/records/19731615,binomial n=4797,blocked by both
-hp_IP-PW,0.30686,measured,"Boiko & Niiakyi, SSH Honeypot Botnet Dataset v2 (Zenodo 19731615)",https://zenodo.org/records/19731615,binomial n=4797,blocked by both
-rba_catch_DV,0.80142,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=141,share of 141 ATO logins flagged (synthetic data)
-rba_chal_DV,0.43009,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=9911484,share of legitimate logins flagged (synthetic data)
-rba_catch_GF,0.8227,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=141,share of 141 ATO logins flagged (synthetic data)
-rba_chal_GF,0.00639,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=9911484,share of legitimate logins flagged (synthetic data)
-rba_catch_AN,0.86525,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=141,share of 141 ATO logins flagged (synthetic data)
-rba_chal_AN,0.09047,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=9911484,share of legitimate logins flagged (synthetic data)
-rba_catch_IP,0.5461,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=141,share of 141 ATO logins flagged (synthetic data)
-rba_chal_IP,0.05311,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=9911484,share of legitimate logins flagged (synthetic data)
-rba_catch_SA,0.93617,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=141,share of 141 ATO logins flagged (synthetic data)
-rba_chal_SA,0.49197,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=9911484,share of legitimate logins flagged (synthetic data)
-rba_catch_RL,0.00709,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=141,share of 141 ATO logins flagged (synthetic data)
-rba_chal_RL,0.02124,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=9911484,share of legitimate logins flagged (synthetic data)
-rba_catch_DV-GF,0.77305,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=141,ATO flagged by both
-rba_catch_DV-AN,0.80142,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=141,ATO flagged by both
-rba_catch_DV-IP,0.4539,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=141,ATO flagged by both
-rba_catch_DV-SA,0.80142,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=141,ATO flagged by both
-rba_catch_DV-RL,0.0,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=141,ATO flagged by both
-rba_catch_GF-AN,0.8156,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=141,ATO flagged by both
-rba_catch_GF-IP,0.46099,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=141,ATO flagged by both
-rba_catch_GF-SA,0.8227,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=141,ATO flagged by both
-rba_catch_GF-RL,0.00709,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=141,ATO flagged by both
-rba_catch_AN-IP,0.48227,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=141,ATO flagged by both
-rba_catch_AN-SA,0.86525,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=141,ATO flagged by both
-rba_catch_AN-RL,0.00709,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=141,ATO flagged by both
-rba_catch_IP-SA,0.5461,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=141,ATO flagged by both
-rba_catch_IP-RL,0.00709,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=141,ATO flagged by both
-rba_catch_SA-RL,0.00709,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=141,ATO flagged by both
-rba_chal_DV-GF,0.00499,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=9911484,legit flagged by both
-rba_chal_DV-AN,0.07053,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=9911484,legit flagged by both
-rba_chal_DV-IP,0.01012,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=9911484,legit flagged by both
-rba_chal_DV-SA,0.43009,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=9911484,legit flagged by both
-rba_chal_DV-RL,0.00237,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=9911484,legit flagged by both
-rba_chal_GF-AN,0.00611,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=9911484,legit flagged by both
-rba_chal_GF-IP,0.00041,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=9911484,legit flagged by both
-rba_chal_GF-SA,0.00639,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=9911484,legit flagged by both
-rba_chal_GF-RL,4e-05,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=9911484,legit flagged by both
-rba_chal_AN-IP,0.00327,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=9911484,legit flagged by both
-rba_chal_AN-SA,0.09047,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=9911484,legit flagged by both
-rba_chal_AN-RL,0.00037,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=9911484,legit flagged by both
-rba_chal_IP-SA,0.05311,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=9911484,legit flagged by both
-rba_chal_IP-RL,0.00195,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=9911484,legit flagged by both
-rba_chal_SA-RL,0.00441,measured,"Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",https://zenodo.org/records/6782156,binomial n=9911484,legit flagged by both
-st_reauth,0.5,assumed,,,"[0.2, 2.0]",extra re-auths per session; LANL upper bound 19.24 (scanned in 07)
-mfa_bot,1.0,literature,"Google Security Blog 2019, account hygiene study with NYU/UCSD",https://security.googleblog.com/2019/05/new-research-how-effective-is-basic.html,"[0.99, 1.0]",on-device prompt blocked 100% of automated bots
-mfa_ato,0.9856,literature,"Meyer et al. 2023, How effective is MFA at deterring cyberattacks? (Microsoft)",https://www.microsoft.com/en-us/research/publication/how-effective-is-multifactor-authentication-at-deterring-cyberattacks/,"[0.95, 0.995]",MFA risk reduction 98.56% when credentials leaked
-ht,1.0,literature,"Google Security Blog 2019, account hygiene study with NYU/UCSD",https://security.googleblog.com/2019/05/new-research-how-effective-is-basic.html,"[0.99, 1.0]",security keys: no victims of targeted phishing in study
-captcha_block,0.15,literature,"Searles et al. 2023, An Empirical Study & Evaluation of Modern CAPTCHAs (USENIX Sec)",https://www.usenix.org/publications/loginonline/observing-captchas-%E2%80%9C-wild%E2%80%9D,"[0.0, 0.15]",bots solve CAPTCHAs with 85-100% accuracy -> blocks <=15%
-email_block,0.73,literature,"Google Security Blog 2019, account hygiene study with NYU/UCSD",https://security.googleblog.com/2019/05/new-research-how-effective-is-basic.html,"[0.6, 0.85]",secondary-email challenge blocked 73% of automated bots
-t_totp,15.1,literature,"Reese et al. 2019, A Usability Study of Five 2FA Methods (SOUPS)",https://par.nsf.gov/servlets/purl/10110669,"[10.7, 23.3]",TOTP median s (IQR range)
-t_u2f,9.1,literature,"Reese et al. 2019, A Usability Study of Five 2FA Methods (SOUPS)",https://par.nsf.gov/servlets/purl/10110669,"[4.5, 16.3]",U2F key median s (IQR range)
-t_captcha,3.7,literature,"Searles et al. 2023, An Empirical Study & Evaluation of Modern CAPTCHAs (USENIX Sec)",https://www.usenix.org/publications/loginonline/observing-captchas-%E2%80%9C-wild%E2%80%9D,"[3.1, 26.0]",click reCAPTCHA median 3.7 s; image types up to 26 s
-t_email,31.02,literature,"Wiefling et al. 2020, More Than Just Good Passwords? RBA usability study",https://arxiv.org/html/2010.00339v1,"[20.0, 48.0]",median 42 s with email re-auth minus 10.98 s without
-t_password,10.98,literature,"Wiefling et al. 2020, More Than Just Good Passwords? RBA usability study",https://arxiv.org/html/2010.00339v1,"[8.0, 14.0]",median password-only login time
-w_auto,0.5,assumed,,,"[0.3, 0.7]",share of threat that is automated guessing
-dv_auto_flag,1.0,assumed,,,"[0.8, 1.0]",bots arrive from an unseen device
-gf_auto_flag,0.5,assumed,,,"[0.2, 0.8]",bots arrive from an unseen country
-st_block,0.05,assumed,,,"[0.0, 0.15]",timeout vs these attack classes
-an_auto_flag,1.0,assumed,,,"[0.8, 1.0]",bots arrive from an unseen network
-pw_cost_s,3.0,assumed,,,"[1.0, 10.0]",amortised s/login for stricter policy
-lockout_cost_s,60.0,assumed,,,"[30.0, 300.0]",s lost when wrongly blocked
-kappa,0.5,assumed,,,"[0.25, 1.0]",extra annoyance from stacked challenges
-rba_catch_RL_floor,0.0,logical,,,,
-pw_ato,0.0,logical,,,,ATO already has the correct password
+"""
+01_honeypot_params.py
+Measure security-control effectiveness against automated SSH credential guessing
+using the SSH Honeypot Botnet Dataset (Boiko & Niiakyi, Zenodo 19731615, CC BY 4.0).
+
+What this script MEASURES (directly from the logs):
+  RL  Rate limiting      : share of login attempts that a per-IP cap would block
+  IP  IP reputation      : share of login attempts from IPs already seen on an earlier day
+  PW  Password policy    : share of guessed passwords that a policy would reject
+  plus pairwise overlaps (attempts blocked by BOTH controls) -> redundancy terms
+
+What it does NOT measure: MFA, CAPTCHA, hardware tokens, device checks, user friction.
+The honeypot has no legitimate users and no second factor.
+
+Output: outputs/honeypot_params.json
+"""
+import json, re, os
+import numpy as np
+import pandas as pd
+
+DATA = "data/ssh_honeypot_dataset.csv"
+OUT = "outputs/honeypot_params.json"
+os.makedirs("outputs", exist_ok=True)
+
+# Primary settings (sensitivity grid reported below)
+RL_K, RL_WINDOW = 5, "1h"        # block an IP's attempt if it already made >= K attempts in WINDOW
+PW_MIN_LEN, PW_MIN_CLASSES = 12, 3
+
+
+def wilson(k, n, z=1.96):
+    if n == 0:
+        return (float("nan"), float("nan"))
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return (float(c - h), float(c + h))
+
+
+def rate_limit_mask(df, k, window):
+    """True where the attempt is the (k+1)-th or later from the same IP inside `window`."""
+    out = np.zeros(len(df), dtype=bool)
+    w = pd.Timedelta(window)
+    for _, g in df.groupby("ip", sort=False):
+        t = g["t"].values
+        # number of earlier attempts from this IP within the window
+        left = np.searchsorted(t, t - w.to_timedelta64(), side="left")
+        prior = np.arange(len(t)) - left
+        out[g.index.values] = prior >= k
+    return out
+
+
+def char_classes(p):
+    return sum(bool(re.search(r, p)) for r in [r"[a-z]", r"[A-Z]", r"[0-9]", r"[^A-Za-z0-9]"])
+
+
+def main():
+    d = pd.read_csv(DATA, low_memory=False)
+    d["t"] = pd.to_datetime(d["timestamp"], format="ISO8601")
+    d = d.sort_values("t").reset_index(drop=True)
+
+    logins = d[d.event_type == "SSH login"].copy().reset_index(drop=True)
+    logins["password"] = logins["message"].str.extract(r"password: (.*)$")[0].fillna("")
+    logins["username"] = logins["message"].str.extract(r"username: (.*?), password")[0].fillna("")
+    n = len(logins)
+
+    # --- RL: per-IP sliding-window cap on login attempts --------------------------
+    rl = rate_limit_mask(logins, RL_K, RL_WINDOW)
+
+    # --- IP: online blocklist = IPs observed (any event) on an earlier UTC day ----
+    d["day"] = d["t"].dt.floor("D")
+    first_day = d.groupby("ip")["day"].min()
+    logins["day"] = logins["t"].dt.floor("D")
+    ip = (logins["ip"].map(first_day) < logins["day"]).values
+
+    # --- PW: guesses a policy-compliant password could never equal ----------------
+    compliant = logins["password"].apply(
+        lambda p: len(p) >= PW_MIN_LEN and char_classes(p) >= PW_MIN_CLASSES)
+    pw = ~compliant.values
+
+    masks = {"RL": rl, "IP": ip, "PW": pw}
+    block = {k: float(v.mean()) for k, v in masks.items()}
+    ci = {k: wilson(int(v.sum()), n) for k, v in masks.items()}
+    overlap = {}
+    keys = list(masks)
+    for i in range(len(keys)):
+        for j in range(i + 1, len(keys)):
+            a, b = keys[i], keys[j]
+            overlap[f"{a}-{b}"] = float((masks[a] & masks[b]).mean())
+    union_all = float((rl | ip | pw).mean())
+
+    # --- sensitivity of RL to its settings ----------------------------------------
+    rl_grid = {}
+    for k in [3, 5, 10]:
+        for w in ["10min", "1h", "24h"]:
+            rl_grid[f"k={k},window={w}"] = float(rate_limit_mask(logins, k, w).mean())
+
+    per_ip = logins.groupby("ip").size().sort_values(ascending=False)
+    pw_counts = logins["password"].value_counts()
+
+    result = {
+        "source": "SSH Honeypot Botnet Dataset v2, Zenodo record 19731615 (CC BY 4.0)",
+        "url": "https://zenodo.org/records/19731615",
+        "attack_class": "automated credential guessing (bots)",
+        "descriptives": {
+            "events_total": int(len(d)),
+            "event_counts": {k: int(v) for k, v in d.event_type.value_counts().items()},
+            "first_event_utc": str(d.t.min()), "last_event_utc": str(d.t.max()),
+            "login_attempts": int(n),
+            "unique_ips_all_events": int(d.ip.nunique()),
+            "unique_ips_login": int(logins.ip.nunique()),
+            "unique_credential_pairs": int(logins[["username", "password"]].drop_duplicates().shape[0]),
+            "top10_ip_share_of_logins": float(per_ip.head(10).sum() / n),
+            "top10_passwords": {k: int(v) for k, v in pw_counts.head(10).items()},
+            "share_root_username": float((logins.username == "root").mean()),
+        },
+        "settings": {"rate_limit": {"k": RL_K, "window": RL_WINDOW},
+                     "ip_reputation": "IP seen on an earlier UTC day (online, no look-ahead)",
+                     "password_policy": {"min_length": PW_MIN_LEN, "min_char_classes": PW_MIN_CLASSES}},
+        "block_rate": block,
+        "block_rate_95ci_wilson": ci,
+        "pairwise_both_block_rate": overlap,
+        "union_block_rate_RL_IP_PW": union_all,
+        "rate_limit_sensitivity": rl_grid,
+        "caveats": [
+            "Credentials are attacker guesses against a honeypot, not real user passwords.",
+            "A single honeypot sensor; attack mix may differ for other services.",
+            "IP reputation here is learned from this sensor only; commercial feeds differ.",
+            "Password-policy benefit assumes real accounts comply with the policy.",
+        ],
+    }
+    with open(OUT, "w") as f:
+        json.dump(result, f, indent=2)
+
+    print(f"Login attempts: {n:,}  ({result['descriptives']['first_event_utc'][:10]} to "
+          f"{result['descriptives']['last_event_utc'][:10]})")
+    for k in keys:
+        print(f"  {k} block rate = {block[k]:.3f}  95% CI [{ci[k][0]:.3f}, {ci[k][1]:.3f}]")
+    for k, v in overlap.items():
+        print(f"  both {k}: {v:.3f}")
+    print(f"  union RL|IP|PW: {union_all:.3f}")
+    print("  RL sensitivity:", {k: round(v, 3) for k, v in rl_grid.items()})
+    print(f"Saved {OUT}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,42 +1,215 @@
-# Changelog
+"""
+model.py  -  turns measured / literature / assumed inputs into QUBO parameters.
 
-## LANL session-timeout update (2026-11-29)
+Every scalar input carries a provenance tag:
+  measured   : computed by 01/02/03 scripts from the datasets
+  literature : taken from a published study (citation + URL stored)
+  assumed    : modelling choice with no data; varied in the sensitivity analysis
+  logical    : follows from the definition (e.g. password policy cannot stop
+               an attacker who already holds the correct password)
 
-- The 5M-row LANL test run gave `st_extra_reauth_per_login` = 19.24 (8,919 users, median 122 auths per user-day). It is now treated as an upper bound, not a measurement. Reasons: gaps between authentication events are at least as long as true idle gaps; LANL does not say which accounts are people; and a roughly two-day window inflates the per-login ratio.
-- `03_lanl_params.py`: the output key is renamed to `st_extra_reauth_per_login_upper_bound`. The script now also records `span_days`, `baseline_logins`, `forced_reauths` and `forced_reauths_per_user_day`, and name encoding is vectorised so a full 30-day file is practical.
-- `model.py`: ST stays assumed (0.5, range 0.2–2.0) whether or not LANL was run, so the Monte Carlo inputs are unchanged. The measured/assumed counts stay at 48/9.
-- `07_review_analyses.py` section D scans ST cost from 0 to 1.5 × the LANL bound. The only change to the optimum is at a cost of 0, at α = 0.35 (SA → SA, ST).
-- Your rerun of `summary.md`, `review_analyses.log` and `provenance_trace.md` was byte-identical to mine after line-ending normalisation.
+Units
+  S_i  expected share of attacks blocked, weighted over two attack classes
+       A = automated credential guessing (honeypot), B = account takeover (RBA)
+  C_i  expected seconds added per legitimate login, divided by T_REF seconds
+  R_ij second-order inclusion-exclusion correction: share of attacks blocked by
+       BOTH i and j (so coverage ~= sum S_i - sum R_ij)
+  F_ij extra burden when i and j challenge the SAME login
+"""
+import json, os
+import numpy as np
 
-## Review response (2026-11-29)
+CONTROLS = ["RL", "IP", "PW", "CA", "MFA", "HT", "DV", "GF", "AN", "SA", "EV", "ST"]
+NAMES = {
+    "RL": "Rate limiting", "IP": "IP reputation", "PW": "Password policy",
+    "CA": "CAPTCHA", "MFA": "MFA (TOTP, every login)", "HT": "Hardware key (every login)",
+    "DV": "Device verification", "GF": "Geo-fencing (new country)",
+    "SA": "Step-up auth (risk-based MFA)", "EV": "Email code (every login)",
+    "AN": "New-network (ASN) check", "ST": "Session timeout (15 min)",
+}
+INTERACTIVE = {"CA", "MFA", "HT", "DV", "GF", "AN", "SA", "EV"}   # add a user step when triggered
+ALWAYS_ON = {"CA", "MFA", "HT", "EV"}                       # challenge every login
+T_REF = 60.0  # seconds; sets the cost scale (alpha absorbs any rescaling)
 
-Pipeline rerun from the datasets first (scripts 01–06, log in `rerun.log`). `outputs/qaoa_runs.csv` was byte-identical to the previous run on the shared columns, and 01–04 reproduced the same parameters. Then `05_run_experiment.py` was extended and rerun (`rerun2.log`). All pre-existing columns of `qaoa_runs.csv`, the scaling rows and the sensitivity results were identical to the first rerun.
+REFS = {
+    "honeypot": ("Boiko & Niiakyi, SSH Honeypot Botnet Dataset v2 (Zenodo 19731615)",
+                 "https://zenodo.org/records/19731615"),
+    "rba": ("Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",
+            "https://zenodo.org/records/6782156"),
+    "lanl": ("Kent, LANL User-Computer Authentication Associations in Time",
+             "https://csr.lanl.gov/data/auth/"),
+    "google2019": ("Google Security Blog 2019, account hygiene study with NYU/UCSD",
+                   "https://security.googleblog.com/2019/05/new-research-how-effective-is-basic.html"),
+    "msft2023": ("Meyer et al. 2023, How effective is MFA at deterring cyberattacks? (Microsoft)",
+                 "https://www.microsoft.com/en-us/research/publication/how-effective-is-multifactor-authentication-at-deterring-cyberattacks/"),
+    "reese2019": ("Reese et al. 2019, A Usability Study of Five 2FA Methods (SOUPS)",
+                  "https://par.nsf.gov/servlets/purl/10110669"),
+    "searles2023": ("Searles et al. 2023, An Empirical Study & Evaluation of Modern CAPTCHAs (USENIX Sec)",
+                    "https://www.usenix.org/publications/loginonline/observing-captchas-%E2%80%9C-wild%E2%80%9D"),
+    "wiefling2020": ("Wiefling et al. 2020, More Than Just Good Passwords? RBA usability study",
+                     "https://arxiv.org/html/2010.00339v1"),
+}
 
-| # | Review point | Verdict | Change |
-|---|---|---|---|
-| 1 | Top-1 count mismatch | Review correct. README said 24/25; `qaoa_runs.csv` gives 23/25. At α = 0.8 (p = 3), seed 1 returned HT (the optimum) and seed 4 returned MFA (0.19% of the range above the optimum). | README corrected. A per-seed top-1 table was added to `outputs/summary.md`. |
-| 2 | "Geo-fencing appears in most optima" | Review correct. Inclusion is 0.82 / 0.56 / 0.33 / 0.36 / 0.69, and 38% of GF's S comes from the assumed gf_auto_flag. | Claim rewritten as "cheapest control, but inclusion varies and depends on an assumption". |
-| 3 | Figure 2 shows nothing real | Review correct. | Redesigned: per-seed probability of QAOA's top-1 vs. probability of the optimum, and the top-1 energy gap. |
-| 4 | Bug item 1 (`minimize` argument order) | Can't verify. The only copy of your original script available to me is cut off at 4,000 characters, before `qaoa_expectation` / `run_qaoa`. The earlier "crash" test ran on a stub I wrote, not your code. The same applies to the old items about the 1% threshold, the mixer norm, a single annealing run, and the "copy/paste findings". | All of those items deleted (see "Earlier script" below). Paste the full script if you want them checked. |
-| 5 | "Within 1%" ambiguous | Review correct; the code always used the energy range, but the text didn't say so. | Defined once (E ≤ E_min + 0.01·(E_max − E_min)) in README, code comment and summary. |
-| 6 | P(optimum) as multiple of 1/2^n | Done. | Added to the main table, depth table and scaling table, plus a note that each n is a different problem. |
-| 7 | Uniform-random best-of-1024 baseline | Done. | Exact probability 1 − (1 − k/2^n)^1024 and a simulated draw per run (separate random stream so QAOA results are unchanged). |
-| 8 | α has no natural meaning; Pareto plot | Review correct. | `figures/fig6_pareto.png`, plus an α → "seconds paid per coverage point" table. This also exposed that 3,015 of 4,096 configurations get negative second-order coverage, so an independence-union check was added. |
-| 9 | Hardware-key one-at-a-time | Done. | `07_review_analyses.py` section B. The HT optimum flips at S = 0.989 or 9.75 s per login at α = 0.5. |
-| 10 | "Is Attack IP" circularity | Partly confirmed: can't verify how the attacker list was built. The flag is constant per IP, and 28 of 77 flagged takeovers come from IPs with no earlier appearance in the data. | Flagged as possibly circular and an upper bound. Optima rerun with 0.305 and 0: no change at any α. New script `02b_attack_ip_check.py`. |
-| 11 | Provenance spot-check | 10 of 10 match. | `07a_trace_measured.py` recomputes them from raw data with separate code (polars); results in `outputs/provenance_trace.md`. |
-| 12 | Move sections; PDF ligatures | Sections moved. Neither of your two attached PDFs contains "oen" or "Microso" (`pdftotext … \| rg` found no match), and the project had no PDF. | `presentation_notes.md` and `CHANGELOG.md` created. A `README.pdf` was generated and its text extraction checked for "often", "Microsoft", "first" and "after". |
 
-### Other changes
-- Figure 6 and the README α table added. The README findings on QAOA now cite uniform baselines next to every QAOA number.
-- New limitation: second-order truncation. With an independence-based union, the optimum changes at α = 0.35 (SA → GF, SA) and α = 0.5 (HT → GF, SA).
-- `run_all.sh` now also runs 02b, 07 and 07a.
+def _inp(value, source, ref=None, lo=None, hi=None, n=None, note=""):
+    """lo/hi: uniform range for sensitivity; n: binomial sample size for measured rates."""
+    return {"value": value, "source": source, "ref": ref, "lo": lo, "hi": hi, "n": n, "note": note}
 
-## Earlier script (midterm version) — verifiable differences only
 
-From the visible first 4,000 characters of the script you pasted:
-- S, C, R and F were hard-coded (`S_base`, `C_base`, R = 0.35 and F = 0.30 on five hand-picked pairs each) despite the "data-informed" docstring. Nothing was read from any dataset.
-- `build_qubo_matrix` sets Q[i,j] = Q[j,i] = αR + (1 − α)F and `evaluate_qubo` returns xᵀQx, so each pair term enters twice (2·Q_ij). That matches the slides' "xᵀQx", so it is a convention, not necessarily a bug. It does mean the effective R and F weights were double the listed values. Whether the QAOA cost Hamiltonian used the same convention can't be verified from the truncated copy.
+def load_inputs(out_dir="outputs"):
+    hp = json.load(open(os.path.join(out_dir, "honeypot_params.json")))
+    rba = json.load(open(os.path.join(out_dir, "rba_params.json")))
+    lanl_path = os.path.join(out_dir, "lanl_params.json")
+    lanl = json.load(open(lanl_path)) if os.path.exists(lanl_path) else {"measured": False,
+                                                                          "st_extra_reauth_per_login": 0.5}
+    n_hp = hp["descriptives"]["login_attempts"]
+    n_ato = rba["descriptives"]["ato_logins"]
+    n_leg = rba["descriptives"]["legit_logins_used"]
+    I = {}
+    # ---- measured: honeypot (attack class A) -----------------------------------
+    for c in ["RL", "IP", "PW"]:
+        I[f"hp_{c}"] = _inp(hp["block_rate"][c], "measured", "honeypot", n=n_hp,
+                            note=f"share of {n_hp} bot login attempts blocked")
+    for pair, v in hp["pairwise_both_block_rate"].items():
+        I[f"hp_{pair}"] = _inp(v, "measured", "honeypot", n=n_hp, note="blocked by both")
+    # ---- measured: RBA (attack class B + legit friction) ------------------------
+    for c in ["DV", "GF", "AN", "IP", "SA", "RL"]:
+        I[f"rba_catch_{c}"] = _inp(rba["catch_rate_on_ato"][c], "measured", "rba", n=n_ato,
+                                   note=f"share of {n_ato} ATO logins flagged (synthetic data)")
+        I[f"rba_chal_{c}"] = _inp(rba["challenge_rate_on_legit"][c], "measured", "rba", n=n_leg,
+                                  note="share of legitimate logins flagged (synthetic data)")
+    for pair, v in rba["pair_both_catch_on_ato"].items():
+        I[f"rba_catch_{pair}"] = _inp(v, "measured", "rba", n=n_ato, note="ATO flagged by both")
+    for pair, v in rba["pair_both_challenge_on_legit"].items():
+        I[f"rba_chal_{pair}"] = _inp(v, "measured", "rba", n=n_leg, note="legit flagged by both")
+    # ---- LANL -------------------------------------------------------------------
+    # ST stays ASSUMED. LANL only supplies an upper bound (see 03_lanl_params.py), which
+    # 07_review_analyses.py scans; it is not used as the nominal value or MC range.
+    ub = lanl.get("st_extra_reauth_per_login_upper_bound") if lanl.get("measured") else None
+    I["st_reauth"] = _inp(0.5, "assumed", None, lo=0.2, hi=2.0,
+                          note="extra re-auths per session" + (
+                              f"; LANL upper bound {ub:.2f} (scanned in 07)" if ub is not None
+                              else " (run 03_lanl_params.py for an upper bound)"))
+    # ---- literature -------------------------------------------------------------
+    I["mfa_bot"] = _inp(1.00, "literature", "google2019", lo=0.99, hi=1.00,
+                        note="on-device prompt blocked 100% of automated bots")
+    I["mfa_ato"] = _inp(0.9856, "literature", "msft2023", lo=0.95, hi=0.995,
+                        note="MFA risk reduction 98.56% when credentials leaked")
+    I["ht"] = _inp(1.00, "literature", "google2019", lo=0.99, hi=1.00,
+                   note="security keys: no victims of targeted phishing in study")
+    I["captcha_block"] = _inp(0.15, "literature", "searles2023", lo=0.0, hi=0.15,
+                              note="bots solve CAPTCHAs with 85-100% accuracy -> blocks <=15%")
+    I["email_block"] = _inp(0.73, "literature", "google2019", lo=0.6, hi=0.85,
+                            note="secondary-email challenge blocked 73% of automated bots")
+    I["t_totp"] = _inp(15.1, "literature", "reese2019", lo=10.7, hi=23.3, note="TOTP median s (IQR range)")
+    I["t_u2f"] = _inp(9.1, "literature", "reese2019", lo=4.5, hi=16.3, note="U2F key median s (IQR range)")
+    I["t_captcha"] = _inp(3.7, "literature", "searles2023", lo=3.1, hi=26.0,
+                          note="click reCAPTCHA median 3.7 s; image types up to 26 s")
+    I["t_email"] = _inp(31.02, "literature", "wiefling2020", lo=20.0, hi=48.0,
+                        note="median 42 s with email re-auth minus 10.98 s without")
+    I["t_password"] = _inp(10.98, "literature", "wiefling2020", lo=8.0, hi=14.0,
+                           note="median password-only login time")
+    # ---- assumed ----------------------------------------------------------------
+    I["w_auto"] = _inp(0.5, "assumed", None, lo=0.3, hi=0.7, note="share of threat that is automated guessing")
+    I["dv_auto_flag"] = _inp(1.0, "assumed", None, lo=0.8, hi=1.0, note="bots arrive from an unseen device")
+    I["gf_auto_flag"] = _inp(0.5, "assumed", None, lo=0.2, hi=0.8, note="bots arrive from an unseen country")
+    I["st_block"] = _inp(0.05, "assumed", None, lo=0.0, hi=0.15, note="timeout vs these attack classes")
+    I["an_auto_flag"] = _inp(1.0, "assumed", None, lo=0.8, hi=1.0, note="bots arrive from an unseen network")
+    I["pw_cost_s"] = _inp(3.0, "assumed", None, lo=1.0, hi=10.0, note="amortised s/login for stricter policy")
+    I["lockout_cost_s"] = _inp(60.0, "assumed", None, lo=30.0, hi=300.0, note="s lost when wrongly blocked")
+    I["kappa"] = _inp(0.5, "assumed", None, lo=0.25, hi=1.0, note="extra annoyance from stacked challenges")
+    I["rba_catch_RL_floor"] = _inp(0.0, "logical", None, note="")
+    I["pw_ato"] = _inp(0.0, "logical", None, note="ATO already has the correct password")
+    return I, {"honeypot": hp, "rba": rba, "lanl": lanl}
 
-## Initial version (2026-11-29)
-- Pipeline 01–06 built: honeypot and RBA measurements, literature inputs, provenance table, QAOA / classical comparison, sensitivity, scaling, noise, Qiskit cross-check.
+
+def sample_inputs(I, rng):
+    """One Monte Carlo draw. measured rates ~ Beta(k+1, n-k+1); others ~ U(lo, hi)."""
+    J = {}
+    for k, v in I.items():
+        x = v["value"]
+        if v["source"] == "measured" and v["n"]:
+            kk = x * v["n"]
+            J[k] = rng.beta(kk + 1, v["n"] - kk + 1)
+        elif v["lo"] is not None and v["hi"] is not None and v["hi"] > v["lo"]:
+            J[k] = rng.uniform(v["lo"], v["hi"])
+        else:
+            J[k] = x
+    # keep pairwise joints consistent with perturbed marginals
+    for k in list(J):
+        for pre in ["hp_", "rba_catch_", "rba_chal_"]:
+            if k.startswith(pre) and "-" in k[len(pre):]:
+                a, b = k[len(pre):].split("-")
+                ka, kb = pre + a, pre + b
+                if ka in I and kb in I and I[ka]["value"] > 0 and I[kb]["value"] > 0:
+                    scale = np.sqrt((J[ka] / I[ka]["value"]) * (J[kb] / I[kb]["value"]))
+                    J[k] = min(I[k]["value"] * scale, J[ka], J[kb])
+    return J
+
+
+def values(I):
+    return {k: v["value"] for k, v in I.items()}
+
+
+def build(V):
+    """V: dict name -> value. Returns S, C, R, F (n x n, upper triangle used), pA, pB."""
+    n = len(CONTROLS)
+    idx = {c: i for i, c in enumerate(CONTROLS)}
+    e = V["email_block"]
+    pA = {"RL": V["hp_RL"], "IP": V["hp_IP"], "PW": V["hp_PW"], "CA": V["captcha_block"],
+          "MFA": V["mfa_bot"], "HT": V["ht"], "DV": V["dv_auto_flag"] * e, "GF": V["gf_auto_flag"] * e,
+          "AN": V["an_auto_flag"] * e, "SA": V["dv_auto_flag"] * V["mfa_bot"], "EV": e, "ST": V["st_block"]}
+    effB = {"DV": e, "GF": e, "AN": e, "IP": 1.0, "SA": V["mfa_ato"], "RL": 1.0}  # effect once a check fires
+    pB = {"RL": V["rba_catch_RL"], "IP": V["rba_catch_IP"], "PW": V["pw_ato"], "CA": V["captcha_block"],
+          "MFA": V["mfa_ato"], "HT": V["ht"], "DV": V["rba_catch_DV"] * e, "GF": V["rba_catch_GF"] * e,
+          "AN": V["rba_catch_AN"] * e, "SA": V["rba_catch_SA"] * V["mfa_ato"], "EV": e, "ST": V["st_block"]}
+    # legit challenge rate q and seconds per challenge t
+    q = {"RL": V["rba_chal_RL"], "IP": V["rba_chal_IP"], "PW": 1.0, "CA": 1.0, "MFA": 1.0, "HT": 1.0,
+         "DV": V["rba_chal_DV"], "GF": V["rba_chal_GF"], "AN": V["rba_chal_AN"], "SA": V["rba_chal_SA"],
+         "EV": 1.0, "ST": V["st_reauth"]}
+    t = {"RL": V["lockout_cost_s"], "IP": V["lockout_cost_s"], "PW": V["pw_cost_s"], "CA": V["t_captcha"],
+         "MFA": V["t_totp"], "HT": V["t_u2f"], "DV": V["t_email"], "GF": V["t_email"], "AN": V["t_email"],
+         "SA": V["t_totp"], "EV": V["t_email"], "ST": V["t_password"]}
+    w = V["w_auto"]
+    S = np.array([w * pA[c] + (1 - w) * pB[c] for c in CONTROLS])
+    C = np.array([q[c] * t[c] / T_REF for c in CONTROLS])
+
+    R = np.zeros((n, n))
+    F = np.zeros((n, n))
+    for i, a in enumerate(CONTROLS):
+        for j in range(i + 1, n):
+            b = CONTROLS[j]
+            # --- joint block, class A
+            kA = f"hp_{a}-{b}" if f"hp_{a}-{b}" in V else f"hp_{b}-{a}"
+            jA = V[kA] if kA in V else pA[a] * pA[b]
+            # --- joint block, class B
+            kB = f"rba_catch_{a}-{b}" if f"rba_catch_{a}-{b}" in V else f"rba_catch_{b}-{a}"
+            if kB in V:
+                jB = V[kB] * effB[a] * effB[b]
+            else:
+                jB = pB[a] * pB[b]
+            R[i, j] = w * jA + (1 - w) * jB
+            # --- joint friction
+            if a in INTERACTIVE and b in INTERACTIVE:
+                kq = f"rba_chal_{a}-{b}" if f"rba_chal_{a}-{b}" in V else f"rba_chal_{b}-{a}"
+                both = V[kq] if kq in V else q[a] * q[b]
+                F[i, j] = V["kappa"] * both * (t[a] + t[b]) / T_REF
+            if "ST" in (a, b):
+                other = b if a == "ST" else a
+                if other in ALWAYS_ON:  # every forced re-auth repeats that challenge
+                    F[i, j] = V["st_reauth"] * t[other] / T_REF
+    return S, C, R, F, pA, pB
+
+
+def build_qubo(S, C, R, F, alpha):
+    """Upper-triangular Q: J(x) = sum_i Q_ii x_i + sum_{i<j} Q_ij x_i x_j  (each pair counted ONCE)."""
+    Q = np.triu(alpha * R + (1 - alpha) * F, k=1)
+    Q[np.diag_indices_from(Q)] = -alpha * S + (1 - alpha) * C
+    return Q
+
+
+def all_energies(Q):
+    n = Q.shape[0]
+    z = np.arange(2 ** n)
+    X = ((z[:, None] >> np.arange(n)) & 1).astype(float)   # bit i <-> qubit i (Qiskit order)
+    return np.einsum("ki,ij,kj->k", X, Q, X), X

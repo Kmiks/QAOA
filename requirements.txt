@@ -1,0 +1,7 @@
+# Reproducible Windows environment; use Python 3.12.
+numpy==2.2.6
+scipy==1.16.3
+pandas==2.3.3
+polars==1.35.2
+matplotlib==3.10.8
+qiskit==2.6.2

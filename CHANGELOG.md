@@ -1,137 +1,42 @@
-"""
-07a_trace_measured.py  -  provenance audit (review item 11)
+# Changelog
 
-Picks 10 "measured" inputs at random (fixed seed 2026) from outputs/inputs_table.csv and
-recomputes each one from the RAW data with independent code (polars, written from the
-stated definitions, not copied from 01/02). Reports: value in inputs_table.csv, value in the
-JSON written by 01/02, independent recomputation, and whether they agree to 1e-4.
+## LANL session-timeout update (2026-11-29)
 
-Usage: python3 07a_trace_measured.py
-Output: outputs/provenance_trace.md, outputs/provenance_trace.json
-"""
-import csv, json, zipfile
-import numpy as np
-import pandas as pd
-import polars as pl
+- The 5M-row LANL test run gave `st_extra_reauth_per_login` = 19.24 (8,919 users, median 122 auths per user-day). It is now treated as an upper bound, not a measurement. Reasons: gaps between authentication events are at least as long as true idle gaps; LANL does not say which accounts are people; and a roughly two-day window inflates the per-login ratio.
+- `03_lanl_params.py`: the output key is renamed to `st_extra_reauth_per_login_upper_bound`. The script now also records `span_days`, `baseline_logins`, `forced_reauths` and `forced_reauths_per_user_day`, and name encoding is vectorised so a full 30-day file is practical.
+- `model.py`: ST stays assumed (0.5, range 0.2–2.0) whether or not LANL was run, so the Monte Carlo inputs are unchanged. The measured/assumed counts stay at 48/9.
+- `07_review_analyses.py` section D scans ST cost from 0 to 1.5 × the LANL bound. The only change to the optimum is at a cost of 0, at α = 0.35 (SA → SA, ST).
+- Your rerun of `summary.md`, `review_analyses.log` and `provenance_trace.md` was byte-identical to mine after line-ending normalisation.
 
-rows = [x for x in csv.DictReader(open("outputs/inputs_table.csv")) if x["source"] == "measured"]
-rng = np.random.default_rng(2026)
-pick = [rows[i] for i in sorted(rng.choice(len(rows), 10, replace=False))]
-names = [r["input"] for r in pick]
-print("Picked:", names)
-hp_json = json.load(open("outputs/honeypot_params.json"))
-rba_json = json.load(open("outputs/rba_params.json"))
+## Review response (2026-11-29)
 
+Pipeline rerun from the datasets first (scripts 01–06, log in `rerun.log`). `outputs/qaoa_runs.csv` was byte-identical to the previous run on the shared columns, and 01–04 reproduced the same parameters. Then `05_run_experiment.py` was extended and rerun (`rerun2.log`). All pre-existing columns of `qaoa_runs.csv`, the scaling rows and the sensitivity results were identical to the first rerun.
 
-def json_value(name):
-    if name.startswith("hp_"):
-        k = name[3:]
-        src = hp_json["pairwise_both_block_rate"] if "-" in k else hp_json["block_rate"]
-        return src[k], "honeypot_params.json:" + ("pairwise_both_block_rate" if "-" in k else "block_rate") + f"[{k}]"
-    kind, k = name.split("_", 2)[1], name.split("_", 2)[2]
-    if kind == "catch":
-        sec = "pair_both_catch_on_ato" if "-" in k else "catch_rate_on_ato"
-    else:
-        sec = "pair_both_challenge_on_legit" if "-" in k else "challenge_rate_on_legit"
-    return rba_json[sec][k], f"rba_params.json:{sec}[{k}]"
+| # | Review point | Verdict | Change |
+|---|---|---|---|
+| 1 | Top-1 count mismatch | Review correct. README said 24/25; `qaoa_runs.csv` gives 23/25. At α = 0.8 (p = 3), seed 1 returned HT (the optimum) and seed 4 returned MFA (0.19% of the range above the optimum). | README corrected. A per-seed top-1 table was added to `outputs/summary.md`. |
+| 2 | "Geo-fencing appears in most optima" | Review correct. Inclusion is 0.82 / 0.56 / 0.33 / 0.36 / 0.69, and 38% of GF's S comes from the assumed gf_auto_flag. | Claim rewritten as "cheapest control, but inclusion varies and depends on an assumption". |
+| 3 | Figure 2 shows nothing real | Review correct. | Redesigned: per-seed probability of QAOA's top-1 vs. probability of the optimum, and the top-1 energy gap. |
+| 4 | Bug item 1 (`minimize` argument order) | Can't verify. The only copy of your original script available to me is cut off at 4,000 characters, before `qaoa_expectation` / `run_qaoa`. The earlier "crash" test ran on a stub I wrote, not your code. The same applies to the old items about the 1% threshold, the mixer norm, a single annealing run, and the "copy/paste findings". | All of those items deleted (see "Earlier script" below). Paste the full script if you want them checked. |
+| 5 | "Within 1%" ambiguous | Review correct; the code always used the energy range, but the text didn't say so. | Defined once (E ≤ E_min + 0.01·(E_max − E_min)) in README, code comment and summary. |
+| 6 | P(optimum) as multiple of 1/2^n | Done. | Added to the main table, depth table and scaling table, plus a note that each n is a different problem. |
+| 7 | Uniform-random best-of-1024 baseline | Done. | Exact probability 1 − (1 − k/2^n)^1024 and a simulated draw per run (separate random stream so QAOA results are unchanged). |
+| 8 | α has no natural meaning; Pareto plot | Review correct. | `figures/fig6_pareto.png`, plus an α → "seconds paid per coverage point" table. This also exposed that 3,015 of 4,096 configurations get negative second-order coverage, so an independence-union check was added. |
+| 9 | Hardware-key one-at-a-time | Done. | `07_review_analyses.py` section B. The HT optimum flips at S = 0.989 or 9.75 s per login at α = 0.5. |
+| 10 | "Is Attack IP" circularity | Partly confirmed: can't verify how the attacker list was built. The flag is constant per IP, and 28 of 77 flagged takeovers come from IPs with no earlier appearance in the data. | Flagged as possibly circular and an upper bound. Optima rerun with 0.305 and 0: no change at any α. New script `02b_attack_ip_check.py`. |
+| 11 | Provenance spot-check | 10 of 10 match. | `07a_trace_measured.py` recomputes them from raw data with separate code (polars); results in `outputs/provenance_trace.md`. |
+| 12 | Move sections; PDF ligatures | Sections moved. Neither of your two attached PDFs contains "oen" or "Microso" (`pdftotext … \| rg` found no match), and the project had no PDF. | `presentation_notes.md` and `CHANGELOG.md` created. A `README.pdf` was generated and its text extraction checked for "often", "Microsoft", "first" and "after". |
 
+### Other changes
+- Figure 6 and the README α table added. The README findings on QAOA now cite uniform baselines next to every QAOA number.
+- New limitation: second-order truncation. With an independence-based union, the optimum changes at α = 0.35 (SA → GF, SA) and α = 0.5 (HT → GF, SA).
+- `run_all.sh` now also runs 02b, 07 and 07a.
 
-indep = {}
-# ---------------- honeypot, independent ----------------
-if any(n.startswith("hp_") for n in names):
-    d = pl.read_csv("data/ssh_honeypot_dataset.csv", infer_schema_length=0)
-    d = d.with_columns(pl.col("timestamp").str.to_datetime(time_zone="UTC", strict=False).alias("t"))
-    d = d.with_row_index("row").sort(["t", "row"])
-    first_day = d.group_by("ip").agg(pl.col("t").min().dt.truncate("1d").alias("first_day"))
-    lg = d.filter(pl.col("event_type") == "SSH login").join(first_day, on="ip", how="left")
-    lg = lg.with_columns(
-        pl.col("message").str.extract(r"password: (.*)$", 1).fill_null("").alias("pw"),
-        (pl.col("first_day") < pl.col("t").dt.truncate("1d")).alias("IP"))
-    # RL: this attempt had >= 5 earlier attempts from the same IP in the trailing hour
-    lg = lg.sort(["ip", "t", "row"]).with_columns(pl.lit(1).alias("one"))
-    lg = lg.with_columns(pl.int_range(pl.len()).over("ip").alias("pos"))
-    tt = lg["t"].dt.epoch("ms").to_numpy()
-    ipc = lg["ip"].to_numpy()
-    pos = lg["pos"].to_numpy()
-    rl = np.zeros(len(lg), dtype=bool)
-    start = 0
-    for i in range(1, len(lg) + 1):
-        if i == len(lg) or ipc[i] != ipc[start]:
-            t = tt[start:i]
-            left = np.searchsorted(t, t - 3_600_000, side="left")
-            rl[start:i] = (np.arange(i - start) - left) >= 5
-            start = i
-    lg = lg.with_columns(pl.Series("RL", rl))
-    pwv = lg["pw"].to_list()
-    def ok(p):
-        cls = sum([any(c.islower() and c.isascii() for c in p), any(c.isupper() and c.isascii() for c in p),
-                   any(c.isdigit() and c.isascii() for c in p), any(not (c.isascii() and c.isalnum()) for c in p)])
-        return len(p) >= 12 and cls >= 3
-    lg = lg.with_columns(pl.Series("PW", [not ok(p) for p in pwv]))
-    for n in names:
-        if n.startswith("hp_"):
-            parts = n[3:].split("-")
-            m = lg.select(pl.all_horizontal([pl.col(c) for c in parts]).mean()).item()
-            indep[n] = float(m)
+## Earlier script (midterm version) — verifiable differences only
 
-# ---------------- RBA, independent ----------------
-if any(n.startswith("rba_") for n in names):
-    z = zipfile.ZipFile("data/rba-dataset.zip")
-    nm = [x for x in z.namelist() if x.endswith(".csv")][0]
-    cols = ["Login Timestamp", "User ID", "Country", "ASN", "User Agent String", "Login Successful",
-            "Is Attack IP", "Is Account Takeover"]
-    frames = []
-    for ch in pd.read_csv(z.open(nm), usecols=cols, chunksize=3_000_000, dtype={"Country": "string",
-                                                                                  "User Agent String": "string"}):
-        frames.append(pl.DataFrame({
-            "t": pd.to_datetime(ch["Login Timestamp"]).astype("int64").values // 1_000_000,
-            "uid": ch["User ID"].astype("int64").values,
-            "cty": pd.util.hash_pandas_object(ch["Country"].fillna("?"), index=False).values,
-            "asn": ch["ASN"].fillna(-1).astype("int64").values,
-            "ua": pd.util.hash_pandas_object(ch["User Agent String"].fillna(""), index=False).values,
-            "ok": ch["Login Successful"].astype(bool).values,
-            "IP": ch["Is Attack IP"].astype(bool).values,
-            "ato": ch["Is Account Takeover"].astype(bool).values}))
-    df = pl.concat(frames).with_row_index("row").sort(["uid", "t", "row"])
-    del frames
-    df = df.with_columns(
-        (pl.int_range(pl.len()).over("uid") == 0).alias("first"),
-        (pl.int_range(pl.len()).over(["uid", "ua"]) == 0).alias("DV"),
-        (pl.int_range(pl.len()).over(["uid", "cty"]) == 0).alias("GF"),
-        (pl.int_range(pl.len()).over(["uid", "asn"]) == 0).alias("AN"),
-        (~pl.col("ok")).cast(pl.Int64).alias("fail"))
-    # RL: >= 5 failed logins on this account among EARLIER rows within the trailing 60 min
-    df = df.with_columns(pl.col("fail").cum_sum().over("uid").alias("cf"))
-    uid = df["uid"].to_numpy(); t = df["t"].to_numpy(); cf = df["cf"].to_numpy(); fl = df["fail"].to_numpy()
-    # global key keeps users apart (t span < 1e11 ms)
-    rank = np.concatenate([[0], np.cumsum(uid[1:] != uid[:-1])]).astype(np.int64)
-    key = rank * np.int64(10 ** 11) + (t - t.min())
-    left = np.searchsorted(key, key - 3_600_000, side="left")
-    cf_before_self = cf - fl                                  # failures strictly before this row (same user)
-    cf_before_left = np.where(left > 0, cf[np.maximum(left - 1, 0)], 0)
-    same_user_left = (left > 0) & (rank[np.maximum(left - 1, 0)] == rank)
-    prior = cf_before_self - np.where(same_user_left, cf_before_left, 0)
-    df = df.with_columns(pl.Series("RL", prior >= 5))
-    df = df.with_columns((pl.col("DV") | pl.col("GF") | pl.col("AN") | pl.col("IP")).alias("SA"))
-    ato = df.filter(pl.col("ato"))
-    legit = df.filter(pl.col("ok") & ~pl.col("ato") & ~pl.col("first"))
-    for n in names:
-        if n.startswith("rba_"):
-            kind, k = n.split("_", 2)[1], n.split("_", 2)[2]
-            parts = k.split("-")
-            src = ato if kind == "catch" else legit
-            indep[n] = float(src.select(pl.all_horizontal([pl.col(c) for c in parts]).mean()).item())
+From the visible first 4,000 characters of the script you pasted:
+- S, C, R and F were hard-coded (`S_base`, `C_base`, R = 0.35 and F = 0.30 on five hand-picked pairs each) despite the "data-informed" docstring. Nothing was read from any dataset.
+- `build_qubo_matrix` sets Q[i,j] = Q[j,i] = αR + (1 − α)F and `evaluate_qubo` returns xᵀQx, so each pair term enters twice (2·Q_ij). That matches the slides' "xᵀQx", so it is a convention, not necessarily a bug. It does mean the effective R and F weights were double the listed values. Whether the QAOA cost Hamiltonian used the same convention can't be verified from the truncated copy.
 
-out = []
-L = ["| input | inputs_table.csv | JSON written by 01/02 | independent recomputation (07a) | match (1e-4) |", "|---|---|---|---|---|"]
-for r in pick:
-    n = r["input"]
-    jv, where = json_value(n)
-    iv = indep[n]
-    ok = abs(float(r["value"]) - jv) < 1e-4 and abs(jv - iv) < 1e-4
-    out.append({"input": n, "table": float(r["value"]), "json": jv, "json_path": where, "independent": iv, "match": ok})
-    L.append(f"| {n} | {float(r['value']):.5f} | {jv:.5f} (`{where}`) | {iv:.5f} | {'yes' if ok else 'NO'} |")
-    print(f"{n:18s} table {float(r['value']):.5f}  json {jv:.5f}  indep {iv:.5f}  {'OK' if ok else 'MISMATCH'}")
-open("outputs/provenance_trace.md", "w").write("\n".join(L) + "\n")
-json.dump(out, open("outputs/provenance_trace.json", "w"), indent=2)
-print("Saved outputs/provenance_trace.md")
+## Initial version (2026-11-29)
+- Pipeline 01–06 built: honeypot and RBA measurements, literature inputs, provenance table, QAOA / classical comparison, sensitivity, scaling, noise, Qiskit cross-check.

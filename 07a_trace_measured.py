@@ -1,219 +1,137 @@
 """
-07_review_analyses.py  -  analyses added after external review
+07a_trace_measured.py  -  provenance audit (review item 11)
 
-  A  Pareto frontier of coverage vs. seconds per login over all 2^12 = 4,096 configurations,
-     with the exact optimum at each alpha marked, and what alpha means in seconds.
-  B  One-at-a-time sensitivity of the hardware key (HT): how far its S (block rate) and its
-     C (seconds per login) must move before the optimum changes, at each alpha.
-  C  "Is Attack IP" circularity: rerun the optimum with the IP-reputation catch rate replaced
-     by non-circular lower bounds (see 02b_attack_ip_check.py).
+Picks 10 "measured" inputs at random (fixed seed 2026) from outputs/inputs_table.csv and
+recomputes each one from the RAW data with independent code (polars, written from the
+stated definitions, not copied from 01/02). Reports: value in inputs_table.csv, value in the
+JSON written by 01/02, independent recomputation, and whether they agree to 1e-4.
 
-Usage: python3 07_review_analyses.py
-Output: outputs/review_analyses.json, figures/fig6_pareto.png
+Usage: python3 07a_trace_measured.py
+Output: outputs/provenance_trace.md, outputs/provenance_trace.json
 """
-import json
-import os
+import csv, json, zipfile
 import numpy as np
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-from model import CONTROLS, load_inputs, values, build, build_qubo, all_energies, T_REF
+import pandas as pd
+import polars as pl
 
-ALPHAS = [0.2, 0.35, 0.5, 0.65, 0.8]
-I, raw = load_inputs()
-V = values(I)
-S, C, R, F, _, _ = build(V)
-n = len(CONTROLS)
-HT = CONTROLS.index("HT")
-out = {}
+rows = [x for x in csv.DictReader(open("outputs/inputs_table.csv")) if x["source"] == "measured"]
+rng = np.random.default_rng(2026)
+pick = [rows[i] for i in sorted(rng.choice(len(rows), 10, replace=False))]
+names = [r["input"] for r in pick]
+print("Picked:", names)
+hp_json = json.load(open("outputs/honeypot_params.json"))
+rba_json = json.load(open("outputs/rba_params.json"))
 
 
-def label(b):
-    s = [CONTROLS[i] for i in range(len(b)) if b[i]]
-    return ", ".join(s) if s else "(empty)"
+def json_value(name):
+    if name.startswith("hp_"):
+        k = name[3:]
+        src = hp_json["pairwise_both_block_rate"] if "-" in k else hp_json["block_rate"]
+        return src[k], "honeypot_params.json:" + ("pairwise_both_block_rate" if "-" in k else "block_rate") + f"[{k}]"
+    kind, k = name.split("_", 2)[1], name.split("_", 2)[2]
+    if kind == "catch":
+        sec = "pair_both_catch_on_ato" if "-" in k else "catch_rate_on_ato"
+    else:
+        sec = "pair_both_challenge_on_legit" if "-" in k else "challenge_rate_on_legit"
+    return rba_json[sec][k], f"rba_params.json:{sec}[{k}]"
 
 
-def optimum(S, C, R, F, a):
-    E, X = all_energies(build_qubo(S, C, R, F, a))
-    return label(X[np.argmin(E)].astype(int))
+indep = {}
+# ---------------- honeypot, independent ----------------
+if any(n.startswith("hp_") for n in names):
+    d = pl.read_csv("data/ssh_honeypot_dataset.csv", infer_schema_length=0)
+    d = d.with_columns(pl.col("timestamp").str.to_datetime(time_zone="UTC", strict=False).alias("t"))
+    d = d.with_row_index("row").sort(["t", "row"])
+    first_day = d.group_by("ip").agg(pl.col("t").min().dt.truncate("1d").alias("first_day"))
+    lg = d.filter(pl.col("event_type") == "SSH login").join(first_day, on="ip", how="left")
+    lg = lg.with_columns(
+        pl.col("message").str.extract(r"password: (.*)$", 1).fill_null("").alias("pw"),
+        (pl.col("first_day") < pl.col("t").dt.truncate("1d")).alias("IP"))
+    # RL: this attempt had >= 5 earlier attempts from the same IP in the trailing hour
+    lg = lg.sort(["ip", "t", "row"]).with_columns(pl.lit(1).alias("one"))
+    lg = lg.with_columns(pl.int_range(pl.len()).over("ip").alias("pos"))
+    tt = lg["t"].dt.epoch("ms").to_numpy()
+    ipc = lg["ip"].to_numpy()
+    pos = lg["pos"].to_numpy()
+    rl = np.zeros(len(lg), dtype=bool)
+    start = 0
+    for i in range(1, len(lg) + 1):
+        if i == len(lg) or ipc[i] != ipc[start]:
+            t = tt[start:i]
+            left = np.searchsorted(t, t - 3_600_000, side="left")
+            rl[start:i] = (np.arange(i - start) - left) >= 5
+            start = i
+    lg = lg.with_columns(pl.Series("RL", rl))
+    pwv = lg["pw"].to_list()
+    def ok(p):
+        cls = sum([any(c.islower() and c.isascii() for c in p), any(c.isupper() and c.isascii() for c in p),
+                   any(c.isdigit() and c.isascii() for c in p), any(not (c.isascii() and c.isalnum()) for c in p)])
+        return len(p) >= 12 and cls >= 3
+    lg = lg.with_columns(pl.Series("PW", [not ok(p) for p in pwv]))
+    for n in names:
+        if n.startswith("hp_"):
+            parts = n[3:].split("-")
+            m = lg.select(pl.all_horizontal([pl.col(c) for c in parts]).mean()).item()
+            indep[n] = float(m)
 
+# ---------------- RBA, independent ----------------
+if any(n.startswith("rba_") for n in names):
+    z = zipfile.ZipFile("data/rba-dataset.zip")
+    nm = [x for x in z.namelist() if x.endswith(".csv")][0]
+    cols = ["Login Timestamp", "User ID", "Country", "ASN", "User Agent String", "Login Successful",
+            "Is Attack IP", "Is Account Takeover"]
+    frames = []
+    for ch in pd.read_csv(z.open(nm), usecols=cols, chunksize=3_000_000, dtype={"Country": "string",
+                                                                                  "User Agent String": "string"}):
+        frames.append(pl.DataFrame({
+            "t": pd.to_datetime(ch["Login Timestamp"]).astype("int64").values // 1_000_000,
+            "uid": ch["User ID"].astype("int64").values,
+            "cty": pd.util.hash_pandas_object(ch["Country"].fillna("?"), index=False).values,
+            "asn": ch["ASN"].fillna(-1).astype("int64").values,
+            "ua": pd.util.hash_pandas_object(ch["User Agent String"].fillna(""), index=False).values,
+            "ok": ch["Login Successful"].astype(bool).values,
+            "IP": ch["Is Attack IP"].astype(bool).values,
+            "ato": ch["Is Account Takeover"].astype(bool).values}))
+    df = pl.concat(frames).with_row_index("row").sort(["uid", "t", "row"])
+    del frames
+    df = df.with_columns(
+        (pl.int_range(pl.len()).over("uid") == 0).alias("first"),
+        (pl.int_range(pl.len()).over(["uid", "ua"]) == 0).alias("DV"),
+        (pl.int_range(pl.len()).over(["uid", "cty"]) == 0).alias("GF"),
+        (pl.int_range(pl.len()).over(["uid", "asn"]) == 0).alias("AN"),
+        (~pl.col("ok")).cast(pl.Int64).alias("fail"))
+    # RL: >= 5 failed logins on this account among EARLIER rows within the trailing 60 min
+    df = df.with_columns(pl.col("fail").cum_sum().over("uid").alias("cf"))
+    uid = df["uid"].to_numpy(); t = df["t"].to_numpy(); cf = df["cf"].to_numpy(); fl = df["fail"].to_numpy()
+    # global key keeps users apart (t span < 1e11 ms)
+    rank = np.concatenate([[0], np.cumsum(uid[1:] != uid[:-1])]).astype(np.int64)
+    key = rank * np.int64(10 ** 11) + (t - t.min())
+    left = np.searchsorted(key, key - 3_600_000, side="left")
+    cf_before_self = cf - fl                                  # failures strictly before this row (same user)
+    cf_before_left = np.where(left > 0, cf[np.maximum(left - 1, 0)], 0)
+    same_user_left = (left > 0) & (rank[np.maximum(left - 1, 0)] == rank)
+    prior = cf_before_self - np.where(same_user_left, cf_before_left, 0)
+    df = df.with_columns(pl.Series("RL", prior >= 5))
+    df = df.with_columns((pl.col("DV") | pl.col("GF") | pl.col("AN") | pl.col("IP")).alias("SA"))
+    ato = df.filter(pl.col("ato"))
+    legit = df.filter(pl.col("ok") & ~pl.col("ato") & ~pl.col("first"))
+    for n in names:
+        if n.startswith("rba_"):
+            kind, k = n.split("_", 2)[1], n.split("_", 2)[2]
+            parts = k.split("-")
+            src = ato if kind == "catch" else legit
+            indep[n] = float(src.select(pl.all_horizontal([pl.col(c) for c in parts]).mean()).item())
 
-nominal = {a: optimum(S, C, R, F, a) for a in ALPHAS}
-print("Nominal optima:", nominal)
-
-# ---------------------------------------------------------------- A. Pareto
-z = np.arange(2 ** n)
-X = ((z[:, None] >> np.arange(n)) & 1).astype(float)
-Ru, Fu = np.triu(R, 1), np.triu(F, 1)
-cov = X @ S - np.einsum("ki,ij,kj->k", X, Ru, X)          # second-order coverage estimate
-sec = T_REF * (X @ C + np.einsum("ki,ij,kj->k", X, Fu, X))  # seconds added per legit login
-order = np.lexsort((-cov, sec))                             # by seconds asc, then coverage desc
-front, best = [], -np.inf
-for k in order:
-    if cov[k] > best + 1e-12:
-        front.append(int(k)); best = cov[k]
-front_set = set(front)
-opt_idx = {}
-for a in ALPHAS:
-    E = -a * cov + (1 - a) * sec / T_REF
-    opt_idx[a] = int(np.argmin(E))
-pareto = {"n_configs": int(2 ** n), "n_frontier": len(front),
-          "coverage_max": float(cov.max()), "coverage_min": float(cov.min()),
-          "configs_with_coverage_gt_1": int((cov > 1 + 1e-9).sum()),
-          "frontier": [{"set": label(X[k].astype(int)), "coverage": float(cov[k]), "seconds": float(sec[k])} for k in front],
-          "alpha": {}}
-for a in ALPHAS:
-    k = opt_idx[a]
-    price = T_REF * a / (1 - a)   # seconds per login the objective will pay for +1.0 coverage
-    pareto["alpha"][str(a)] = {"optimum": label(X[k].astype(int)), "matches_qubo_optimum": label(X[k].astype(int)) == nominal[a],
-                               "on_frontier": k in front_set, "coverage": float(cov[k]), "seconds": float(sec[k]),
-                               "seconds_per_coverage_point": price / 100}
-out["pareto"] = pareto
-print(f"A. Pareto: {len(front)} of {2 ** n} configurations are on the frontier; coverage range "
-      f"[{cov.min():.3f}, {cov.max():.3f}], {pareto['configs_with_coverage_gt_1']} configs have second-order coverage > 1")
-for a in ALPHAS:
-    p = pareto["alpha"][str(a)]
-    print(f"   alpha={a}: optimum {p['optimum']} (on frontier: {p['on_frontier']}, same as QUBO: {p['matches_qubo_optimum']}), "
-          f"coverage {p['coverage']:.3f}, {p['seconds']:.2f} s/login, pays up to {p['seconds_per_coverage_point']:.2f} s per +1 point")
-for f in pareto["frontier"]:
-    print(f"   frontier: {f['seconds']:7.2f} s  coverage {f['coverage']:.3f}  {f['set']}")
-
-neg = int((cov < 0).sum())
-pareto["configs_with_negative_coverage"] = neg
-fig, ax = plt.subplots(figsize=(10, 6))
-vis = cov >= 0
-ax.scatter(sec[vis], cov[vis], s=5, color="#bbbbbb", label=f"configurations ({neg} with coverage < 0 not shown)")
-fx = [sec[k] for k in front]; fy = [cov[k] for k in front]
-ax.step(fx, fy, where="post", color="#2166ac", lw=1.5, label=f"Pareto frontier ({len(front)} configurations)")
-ax.plot(fx, fy, "o", ms=4, color="#2166ac")
-lines = []
-for i, k in enumerate(front, 1):
-    if k not in opt_idx.values():   # starred points are labelled by name instead
-        dx, dy = (6, -12) if sec[k] > 7.5 else (-9, 3)
-        ax.annotate(str(i), (sec[k], cov[k]), xytext=(dx, dy), textcoords="offset points", fontsize=7.5, color="#2166ac")
-    lines.append(f"{i:>2}. {label(X[k].astype(int))}: {sec[k]:.2f} s, {cov[k]:.3f}")
-ax.text(0.015, 0.98, "Frontier (seconds, coverage)\n" + "\n".join(lines), transform=ax.transAxes, va="top",
-        fontsize=7.5, family="monospace", bbox=dict(facecolor="white", edgecolor="#cccccc", alpha=0.95))
-done = {}
-for a in ALPHAS:
-    done.setdefault(opt_idx[a], []).append(a)
-offs = [(25, -40), (-130, 8), (30, -45)]
-for j, (k, als) in enumerate(done.items()):
-    ax.plot(sec[k], cov[k], "*", ms=16, color="#d95f02", mec="black", zorder=5)
-    ax.annotate(f"{front.index(k) + 1}. {label(X[k].astype(int))}  (α = {', '.join(str(a) for a in als)})", (sec[k], cov[k]),
-                xytext=offs[j % 3], textcoords="offset points", fontsize=9, fontweight="bold",
-                bbox=dict(facecolor="white", edgecolor="#999999", alpha=0.95, pad=2), zorder=6,
-                arrowprops=dict(arrowstyle="-", color="gray"))
-ax.set_xscale("symlog", linthresh=1)
-ax.set_xlim(-0.1, 400)
-ax.set_ylim(-0.03, 1.08)
-ax.set_xlabel("seconds added per legitimate login (symlog scale: linear below 1 s)")
-ax.set_ylabel("coverage = ΣS − ΣR (second-order estimate)")
-ax.set_title("Every configuration: coverage vs. login time. Stars = exact optimum at each α")
-ax.grid(ls=":", alpha=0.5)
-ax.legend(loc="lower right", fontsize=9)
-plt.tight_layout()
-plt.savefig("figures/fig6_pareto.png", dpi=200)
-plt.close()
-
-# ---------------------------------------------------------------- A2. truncation check
-# Second-order coverage can go negative for large sets (true union is in [max S_i, 1]).
-# Compare with an independence-based union per attack class (no truncation, but assumes
-# independence instead of the measured pairwise overlaps).
-_, _, _, _, pA, pB = build(V)
-w = V["w_auto"]
-PA = np.array([pA[c] for c in CONTROLS]); PB = np.array([pB[c] for c in CONTROLS])
-cov_ind = w * (1 - np.prod(1 - X * PA, axis=1)) + (1 - w) * (1 - np.prod(1 - X * PB, axis=1))
-trunc = {}
-for a in ALPHAS:
-    k2 = int(np.argmin(-a * cov_ind + (1 - a) * sec / T_REF))
-    trunc[str(a)] = {"qubo_optimum": nominal[a], "independence_union_optimum": label(X[k2].astype(int)),
-                     "same": label(X[k2].astype(int)) == nominal[a]}
-    print(f"   truncation check alpha={a}: QUBO {nominal[a]} | independence-union objective {label(X[k2].astype(int))}")
-out["truncation_check"] = trunc
-print(f"   configurations with second-order coverage < 0: {neg}")
-
-# ---------------------------------------------------------------- B. hardware key one-at-a-time
-def scan(param_values, make):
-    """Return, per alpha, the first value (in scan order) where the optimum differs from nominal."""
-    res = {}
-    for a in ALPHAS:
-        res[str(a)] = None
-        for v in param_values:
-            Sx, Cx, Rx, Fx = make(v)
-            o = optimum(Sx, Cx, Rx, Fx, a)
-            if o != nominal[a]:
-                res[str(a)] = {"value": float(v), "new_optimum": o}
-                break
-    return res
-
-
-ht_S0, ht_C0, t0 = float(S[HT]), float(C[HT]), float(V["t_u2f"])
-# (1) S_HT alone, everything else fixed (direct coefficient change)
-def mk_S(v):
-    Sx = S.copy(); Sx[HT] = v; return Sx, C, R, F
-# (2) C_HT alone expressed as seconds per login
-def mk_C(v):
-    Cx = C.copy(); Cx[HT] = v / T_REF; return S, Cx, R, F
-# (3) input-level: HT block rate input 'ht' (also moves R terms that involve HT)
-def mk_in(v):
-    Vx = dict(V); Vx["ht"] = v; Sx, Cx, Rx, Fx, _, _ = build(Vx); return Sx, Cx, Rx, Fx
-grid_S = np.round(np.arange(1.0, -0.0001, -0.001), 3)
-grid_sec_up = np.round(np.arange(t0, 300.0001, 0.05), 2)
-grid_sec_dn = np.round(np.arange(t0, -0.0001, -0.05), 2)
-ht = {"nominal": {"S": ht_S0, "C": ht_C0, "seconds": t0},
-      "S_down_direct": scan(grid_S, mk_S),
-      "S_down_input_level": scan(grid_S, mk_in),
-      "seconds_up": scan(grid_sec_up, mk_C),
-      "seconds_down": scan(grid_sec_dn, mk_C)}
-out["ht_one_at_a_time"] = ht
-print(f"B. HT one-at-a-time (nominal S={ht_S0:.3f}, {t0:.1f} s/login, C={ht_C0:.4f})")
-for k in ["S_down_direct", "S_down_input_level", "seconds_up", "seconds_down"]:
-    for a, r in ht[k].items():
-        print(f"   {k:20s} alpha={a}: " + ("no change over scanned range" if r is None else
-              f"optimum changes at {r['value']} -> {r['new_optimum']}"))
-
-# ---------------------------------------------------------------- C. attack-IP circularity
-chk = json.load(open("outputs/attack_ip_check.json"))
-n_ato = chk["ato_logins"]
-alts = {"published_flag": V["rba_catch_IP"],
-        "flagged_and_ip_seen_before_in_non_ato_row": chk["ato_flagged_ip_seen_before_non_ato"] / n_ato,
-        "zero": 0.0}
-ipres = {}
-for nm, val in alts.items():
-    Vx = dict(V)
-    sc = val / V["rba_catch_IP"] if V["rba_catch_IP"] > 0 else 0
-    Vx["rba_catch_IP"] = val
-    for k in list(Vx):
-        if k.startswith("rba_catch_") and "-" in k and "IP" in k[len("rba_catch_"):].split("-"):
-            Vx[k] = V[k] * sc
-    Sx, Cx, Rx, Fx, _, _ = build(Vx)
-    ipres[nm] = {"rba_catch_IP": float(val), "S_IP": float(Sx[CONTROLS.index("IP")]),
-                 "optima": {str(a): optimum(Sx, Cx, Rx, Fx, a) for a in ALPHAS}}
-    print(f"C. IP catch rate {val:.3f} ({nm}): S_IP={ipres[nm]['S_IP']:.3f}, optima {ipres[nm]['optima']}")
-out["attack_ip_sensitivity"] = ipres
-
-# ---------------------------------------------------------------- D. session-timeout cost scan
-lanl = json.load(open("outputs/lanl_params.json")) if os.path.exists("outputs/lanl_params.json") else {}
-ub = lanl.get("st_extra_reauth_per_login_upper_bound")
-top = max(2.0, 1.5 * ub) if ub else 2.0
-grid = sorted(set(np.round(np.concatenate([np.linspace(0, 0.2, 21), np.linspace(0.2, top, 60)]), 4)))
-st_scan = {}
-for a in ALPHAS:
-    first = None
-    for g in grid:
-        Vx = dict(V); Vx["st_reauth"] = float(g)
-        Sx, Cx, Rx, Fx, _, _ = build(Vx)
-        o = optimum(Sx, Cx, Rx, Fx, a)
-        if o != nominal[a]:
-            first = (float(g), o)            # keep the largest value at which it still differs
-    st_scan[str(a)] = None if first is None else {"last_value_with_different_optimum": first[0],
-                                                   "optimum_there": first[1]}
-out["st_scan"] = {"grid_max": float(top), "lanl_upper_bound": ub, "nominal": V["st_reauth"],
-                  "by_alpha": st_scan}
-print(f"D. ST re-auth cost scanned 0..{top:.2f} (nominal {V['st_reauth']}, LANL upper bound {ub})")
-for a, r in st_scan.items():
-    print(f"   alpha={a}: " + ("optimum identical at every value" if r is None else
-          f"optimum differs from nominal up to {r['last_value_with_different_optimum']} -> {r['optimum_there']}"))
-json.dump(out, open("outputs/review_analyses.json", "w"), indent=2)
-print("Saved outputs/review_analyses.json, figures/fig6_pareto.png")
+out = []
+L = ["| input | inputs_table.csv | JSON written by 01/02 | independent recomputation (07a) | match (1e-4) |", "|---|---|---|---|---|"]
+for r in pick:
+    n = r["input"]
+    jv, where = json_value(n)
+    iv = indep[n]
+    ok = abs(float(r["value"]) - jv) < 1e-4 and abs(jv - iv) < 1e-4
+    out.append({"input": n, "table": float(r["value"]), "json": jv, "json_path": where, "independent": iv, "match": ok})
+    L.append(f"| {n} | {float(r['value']):.5f} | {jv:.5f} (`{where}`) | {iv:.5f} | {'yes' if ok else 'NO'} |")
+    print(f"{n:18s} table {float(r['value']):.5f}  json {jv:.5f}  indep {iv:.5f}  {'OK' if ok else 'MISMATCH'}")
+open("outputs/provenance_trace.md", "w").write("\n".join(L) + "\n")
+json.dump(out, open("outputs/provenance_trace.json", "w"), indent=2)
+print("Saved outputs/provenance_trace.md")

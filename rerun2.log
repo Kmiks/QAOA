@@ -1,86 +1,23 @@
-Sun Nov 29 09:51:22 UTC 2026
-=== 01_honeypot_params.py
-Login attempts: 4,797  (2025-07-27 to 2025-11-14)
-  RL block rate = 0.461  95% CI [0.447, 0.475]
-  IP block rate = 0.319  95% CI [0.306, 0.332]
-  PW block rate = 0.978  95% CI [0.973, 0.982]
-  both RL-IP: 0.065
-  both RL-PW: 0.461
-  both IP-PW: 0.307
-  union RL|IP|PW: 0.990
-  RL sensitivity: {'k=3,window=10min': 0.465, 'k=3,window=1h': 0.496, 'k=3,window=24h': 0.577, 'k=5,window=10min': 0.447, 'k=5,window=1h': 0.461, 'k=5,window=24h': 0.542, 'k=10,window=10min': 0.375, 'k=10,window=1h': 0.433, 'k=10,window=24h': 0.503}
-Saved outputs/honeypot_params.json
-[01_honeypot_params.py took 1s]
-=== 02_rba_params.py data/rba-dataset.zip
-Loading data/rba-dataset.zip ...
-  read chunk 1 (2,000,000 rows)
-  read chunk 2 (4,000,000 rows)
-  read chunk 3 (6,000,000 rows)
-  read chunk 4 (8,000,000 rows)
-  read chunk 5 (10,000,000 rows)
-  read chunk 6 (12,000,000 rows)
-  read chunk 7 (14,000,000 rows)
-  read chunk 8 (16,000,000 rows)
-  read chunk 9 (18,000,000 rows)
-  read chunk 10 (20,000,000 rows)
-  read chunk 11 (22,000,000 rows)
-  read chunk 12 (24,000,000 rows)
-  read chunk 13 (26,000,000 rows)
-  read chunk 14 (28,000,000 rows)
-  read chunk 15 (30,000,000 rows)
-  read chunk 16 (31,269,264 rows)
-
-Rows 31,269,264 | users 4,304,857 | ATO logins 141 (138 users) | legit logins used 9,911,484
-check  catch ATO            95% CI  challenge legit
-DV         0.801   [0.728, 0.859]           0.4301
-GF         0.823   [0.751, 0.877]           0.0064
-AN         0.865   [0.799, 0.912]           0.0905
-IP         0.546   [0.464, 0.626]           0.0531
-SA         0.936   [0.883, 0.966]           0.4920
-RL         0.007   [0.001, 0.039]           0.0212
-Saved outputs/rba_params.json
-[02_rba_params.py data/rba-dataset.zip took 100s]
-=== 03_lanl_params.py data/lanl-auth-dataset-1-00.bz2
-LANL file not found; writing ASSUMED fallback values.
-[03_lanl_params.py data/lanl-auth-dataset-1-00.bz2 took 1s]
-=== 04_build_parameters.py
-Control   S      C     | S source / C source
-RL      0.234  0.021   | measured / measured + assumed
-IP      0.432  0.053   | measured / measured + assumed
-PW      0.489  0.050   | measured / assumed
-CA      0.150  0.062   | literature / literature
-MFA     0.993  0.252   | literature / literature
-HT      1.000  0.152   | literature / literature
-DV      0.658  0.222   | measured + literature + assumed / measured + literature
-GF      0.483  0.003   | measured + literature + assumed / measured + literature
-AN      0.681  0.047   | measured + literature + assumed / measured + literature
-SA      0.961  0.124   | measured + literature + assumed / measured + literature
-EV      0.730  0.517   | literature / literature
-ST      0.050  0.091   | assumed / assumed (LANL not run) + literature
-Non-zero pairs: R=66, F=32
-Saved outputs/parameters.json, outputs/provenance_table.md, outputs/inputs_table.csv, figures/fig1_parameters.png
-[04_build_parameters.py took 1s]
-=== 05_run_experiment.py
 A. Main comparison
   alpha=0.20 p=1: ratio 0.964+-0.000 (random 0.741) P(opt) 0.007 (random 0.0002) top1 0/5 best1024 5/5  [19s]
   alpha=0.20 p=2: ratio 0.983+-0.000 (random 0.741) P(opt) 0.009 (random 0.0002) top1 0/5 best1024 5/5  [69s]
-  alpha=0.20 p=3: ratio 0.984+-0.000 (random 0.741) P(opt) 0.009 (random 0.0002) top1 0/5 best1024 5/5  [164s]
+  alpha=0.20 p=3: ratio 0.984+-0.000 (random 0.741) P(opt) 0.009 (random 0.0002) top1 0/5 best1024 5/5  [163s]
      optimum: GF, AN | greedy ok=True | SA 50/50
-  alpha=0.35 p=1: ratio 0.968+-0.000 (random 0.767) P(opt) 0.008 (random 0.0002) top1 0/5 best1024 5/5  [183s]
-  alpha=0.35 p=2: ratio 0.981+-0.001 (random 0.767) P(opt) 0.005 (random 0.0002) top1 0/5 best1024 5/5  [234s]
-  alpha=0.35 p=3: ratio 0.981+-0.000 (random 0.767) P(opt) 0.005 (random 0.0002) top1 0/5 best1024 5/5  [330s]
+  alpha=0.35 p=1: ratio 0.968+-0.000 (random 0.767) P(opt) 0.008 (random 0.0002) top1 0/5 best1024 5/5  [182s]
+  alpha=0.35 p=2: ratio 0.981+-0.001 (random 0.767) P(opt) 0.005 (random 0.0002) top1 0/5 best1024 5/5  [231s]
+  alpha=0.35 p=3: ratio 0.981+-0.000 (random 0.767) P(opt) 0.005 (random 0.0002) top1 0/5 best1024 5/5  [326s]
      optimum: SA | greedy ok=True | SA 49/50
-  alpha=0.50 p=1: ratio 0.968+-0.000 (random 0.784) P(opt) 0.007 (random 0.0002) top1 0/5 best1024 5/5  [350s]
-  alpha=0.50 p=2: ratio 0.978+-0.000 (random 0.784) P(opt) 0.007 (random 0.0002) top1 0/5 best1024 5/5  [401s]
-  alpha=0.50 p=3: ratio 0.978+-0.001 (random 0.784) P(opt) 0.007 (random 0.0002) top1 0/5 best1024 5/5  [496s]
+  alpha=0.50 p=1: ratio 0.968+-0.000 (random 0.784) P(opt) 0.007 (random 0.0002) top1 0/5 best1024 5/5  [345s]
+  alpha=0.50 p=2: ratio 0.978+-0.000 (random 0.784) P(opt) 0.007 (random 0.0002) top1 0/5 best1024 5/5  [394s]
+  alpha=0.50 p=3: ratio 0.978+-0.001 (random 0.784) P(opt) 0.007 (random 0.0002) top1 0/5 best1024 5/5  [488s]
      optimum: HT | greedy ok=True | SA 50/50
-  alpha=0.65 p=1: ratio 0.968+-0.000 (random 0.795) P(opt) 0.006 (random 0.0002) top1 0/5 best1024 5/5  [515s]
-  alpha=0.65 p=2: ratio 0.976+-0.001 (random 0.795) P(opt) 0.007 (random 0.0002) top1 0/5 best1024 5/5  [566s]
-  alpha=0.65 p=3: ratio 0.976+-0.001 (random 0.795) P(opt) 0.008 (random 0.0002) top1 0/5 best1024 5/5  [662s]
+  alpha=0.65 p=1: ratio 0.968+-0.000 (random 0.795) P(opt) 0.006 (random 0.0002) top1 0/5 best1024 5/5  [507s]
+  alpha=0.65 p=2: ratio 0.976+-0.001 (random 0.795) P(opt) 0.007 (random 0.0002) top1 0/5 best1024 5/5  [556s]
+  alpha=0.65 p=3: ratio 0.976+-0.001 (random 0.795) P(opt) 0.008 (random 0.0002) top1 0/5 best1024 5/5  [650s]
      optimum: HT | greedy ok=True | SA 48/50
-  alpha=0.80 p=1: ratio 0.970+-0.000 (random 0.804) P(opt) 0.005 (random 0.0002) top1 0/5 best1024 5/5  [682s]
-  alpha=0.80 p=2: ratio 0.977+-0.001 (random 0.804) P(opt) 0.006 (random 0.0002) top1 0/5 best1024 5/5  [731s]
-  alpha=0.80 p=3: ratio 0.979+-0.003 (random 0.804) P(opt) 0.012 (random 0.0002) top1 1/5 best1024 5/5  [827s]
+  alpha=0.80 p=1: ratio 0.970+-0.000 (random 0.804) P(opt) 0.005 (random 0.0002) top1 0/5 best1024 5/5  [669s]
+  alpha=0.80 p=2: ratio 0.977+-0.001 (random 0.804) P(opt) 0.006 (random 0.0002) top1 0/5 best1024 5/5  [718s]
+  alpha=0.80 p=3: ratio 0.979+-0.003 (random 0.804) P(opt) 0.012 (random 0.0002) top1 1/5 best1024 5/5  [813s]
      optimum: HT | greedy ok=True | SA 49/50
 B. Near-optimal analysis
   alpha=0.2: 31 configs within 1% of range
@@ -103,15 +40,14 @@ C. Sensitivity analysis
   pw_cost_s=1.0 changes optimum at alpha ['0.2', '0.35']
   lockout_cost_s=30.0 changes optimum at alpha ['0.2']
 D. Scaling
-  n=4: done [862s]
-  n=6: done [890s]
-  n=8: done [923s]
-  n=10: done [958s]
-  n=12: done [968s]
+  n=4: done [847s]
+  n=6: done [875s]
+  n=8: done [906s]
+  n=10: done [940s]
+  n=12: done [950s]
 E. Noise estimate
-Done in 968s
-[05_run_experiment.py took 970s]
-=== 06_qiskit_crosscheck.py
+Done in 950s
+[05 took 953s]
 Qiskit 2.6.2
   alpha=0.2 p=1: max |P_qiskit - P_numpy| = 6.07e-18  (largest prob 0.0069 vs uniform 0.0002)
   alpha=0.2 p=2: max |P_qiskit - P_numpy| = 1.46e-18  (largest prob 0.0003 vs uniform 0.0002)
@@ -124,6 +60,16 @@ Qiskit 2.6.2
   alpha=0.8 p=3: max |P_qiskit - P_numpy| = 3.47e-18  (largest prob 0.0009 vs uniform 0.0002)
 Max Ising-diagonal error: 1.24e-14
 PASS: NumPy simulator matches Qiskit
-[06_qiskit_crosscheck.py took 2s]
-Sun Nov 29 10:09:17 UTC 2026
-PIPELINE_DONE
+Picked: ['hp_IP', 'hp_RL-IP', 'rba_chal_DV', 'rba_chal_SA', 'rba_chal_RL', 'rba_catch_DV-IP', 'rba_catch_GF-RL', 'rba_catch_IP-SA', 'rba_chal_DV-GF', 'rba_chal_SA-RL']
+hp_IP              table 0.31874  json 0.31874  indep 0.31874  OK
+hp_RL-IP           table 0.06462  json 0.06462  indep 0.06462  OK
+rba_chal_DV        table 0.43009  json 0.43009  indep 0.43009  OK
+rba_chal_SA        table 0.49197  json 0.49197  indep 0.49197  OK
+rba_chal_RL        table 0.02124  json 0.02124  indep 0.02124  OK
+rba_catch_DV-IP    table 0.45390  json 0.45390  indep 0.45390  OK
+rba_catch_GF-RL    table 0.00709  json 0.00709  indep 0.00709  OK
+rba_catch_IP-SA    table 0.54610  json 0.54610  indep 0.54610  OK
+rba_chal_DV-GF     table 0.00499  json 0.00499  indep 0.00499  OK
+rba_chal_SA-RL     table 0.00441  json 0.00441  indep 0.00441  OK
+Saved outputs/provenance_trace.md
+RUN2_DONE
