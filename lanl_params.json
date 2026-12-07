@@ -1,0 +1,1084 @@
+{
+  "controls": [
+    "RL",
+    "IP",
+    "PW",
+    "CA",
+    "MFA",
+    "HT",
+    "DV",
+    "GF",
+    "AN",
+    "SA",
+    "EV",
+    "ST"
+  ],
+  "names": {
+    "RL": "Rate limiting",
+    "IP": "IP reputation",
+    "PW": "Password policy",
+    "CA": "CAPTCHA",
+    "MFA": "MFA (TOTP, every login)",
+    "HT": "Hardware key (every login)",
+    "DV": "Device verification",
+    "GF": "Geo-fencing (new country)",
+    "SA": "Step-up auth (risk-based MFA)",
+    "EV": "Email code (every login)",
+    "AN": "New-network (ASN) check",
+    "ST": "Session timeout (15 min)"
+  },
+  "T_REF_s": 60.0,
+  "S": [
+    0.23421109824846204,
+    0.43242008524831566,
+    0.4889514279758182,
+    0.15,
+    0.9928,
+    1.0,
+    0.6575177304964539,
+    0.4827836879432624,
+    0.6808156028368795,
+    0.9613446808510638,
+    0.73,
+    0.05
+  ],
+  "C": [
+    0.021238797338521662,
+    0.053114447846558596,
+    0.05,
+    0.06166666666666667,
+    0.25166666666666665,
+    0.15166666666666667,
+    0.22235813900320073,
+    0.003301993021428476,
+    0.046771896821908805,
+    0.12381207462642997,
+    0.517,
+    0.0915
+  ],
+  "R": [
+    [
+      0.0,
+      0.0358579608709344,
+      0.23045653533458413,
+      0.0351316647372693,
+      0.2341600344186748,
+      0.23421109824846204,
+      0.16838544923910778,
+      0.08678137710182339,
+      0.17097410172137728,
+      0.2341600344186748,
+      0.17097410172137728,
+      0.011710554912423102
+    ],
+    [
+      0.0,
+      0.0,
+      0.1534292265999583,
+      0.06486301278724735,
+      0.42848817035469866,
+      0.43242008524831566,
+      0.28201417996176686,
+      0.22643262189577706,
+      0.2923687898908449,
+      0.42848817035469866,
+      0.31566666223127043,
+      0.021621004262415783
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.07334271419637273,
+      0.4889514279758182,
+      0.4889514279758182,
+      0.3569345424223473,
+      0.17846727121117364,
+      0.3569345424223473,
+      0.4889514279758182,
+      0.3569345424223473,
+      0.02444757139879091
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.14892,
+      0.15,
+      0.09862765957446809,
+      0.07241755319148936,
+      0.10212234042553192,
+      0.14420170212765956,
+      0.1095,
+      0.0075
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.9928,
+      0.653305475177305,
+      0.4784596028368794,
+      0.6762678581560284,
+      0.9547013174468085,
+      0.724744,
+      0.049640000000000004
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.6575177304964539,
+      0.4827836879432624,
+      0.6808156028368795,
+      0.9613446808510638,
+      0.73,
+      0.05
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.33920407801418434,
+      0.47998794326241134,
+      0.653305475177305,
+      0.47998794326241134,
+      0.03287588652482269
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.3505423758865248,
+      0.4784596028368794,
+      0.3524320921985815,
+      0.02413918439716312
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.6762678581560284,
+      0.49699539007092197,
+      0.034040780141843974
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.7017816170212765,
+      0.0480672340425532
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0365
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "F": [
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.15666666666666668,
+      0.10666666666666667,
+      0.12444027379418325,
+      0.0018479238830431445,
+      0.026175374881635616,
+      0.07707506632373787,
+      0.28933333333333333,
+      0.030833333333333334
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.20166666666666666,
+      0.16529911945241163,
+      0.0024546730842727486,
+      0.034769824007518275,
+      0.12381207462642997,
+      0.3843333333333333,
+      0.12583333333333332
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.14379446384281774,
+      0.002135331399415062,
+      0.03024642973073793,
+      0.09921364920396043,
+      0.3343333333333333,
+      0.07583333333333334
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0025807008314799275,
+      0.03646395958465957,
+      0.16529911945241163,
+      0.22235813900320073,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0031593307319065437,
+      0.0024546730842727486,
+      0.003301993021428476,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.034769824007518275,
+      0.046771896821908805,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.18907989674738246,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.2585
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "pA_automated": {
+    "RL": 0.4613299979153638,
+    "IP": 0.31874087971648946,
+    "PW": 0.9779028559516364,
+    "CA": 0.15,
+    "MFA": 1.0,
+    "HT": 1.0,
+    "DV": 0.73,
+    "GF": 0.365,
+    "AN": 0.73,
+    "SA": 1.0,
+    "EV": 0.73,
+    "ST": 0.05
+  },
+  "pB_account_takeover": {
+    "RL": 0.0070921985815602835,
+    "IP": 0.5460992907801419,
+    "PW": 0.0,
+    "CA": 0.15,
+    "MFA": 0.9856,
+    "HT": 1.0,
+    "DV": 0.5850354609929078,
+    "GF": 0.6005673758865248,
+    "AN": 0.6316312056737589,
+    "SA": 0.9226893617021277,
+    "EV": 0.73,
+    "ST": 0.05
+  },
+  "inputs": {
+    "hp_RL": {
+      "value": 0.4613299979153638,
+      "source": "measured",
+      "ref": "honeypot",
+      "lo": null,
+      "hi": null,
+      "n": 4797,
+      "note": "share of 4797 bot login attempts blocked"
+    },
+    "hp_IP": {
+      "value": 0.31874087971648946,
+      "source": "measured",
+      "ref": "honeypot",
+      "lo": null,
+      "hi": null,
+      "n": 4797,
+      "note": "share of 4797 bot login attempts blocked"
+    },
+    "hp_PW": {
+      "value": 0.9779028559516364,
+      "source": "measured",
+      "ref": "honeypot",
+      "lo": null,
+      "hi": null,
+      "n": 4797,
+      "note": "share of 4797 bot login attempts blocked"
+    },
+    "hp_RL-IP": {
+      "value": 0.06462372316030852,
+      "source": "measured",
+      "ref": "honeypot",
+      "lo": null,
+      "hi": null,
+      "n": 4797,
+      "note": "blocked by both"
+    },
+    "hp_RL-PW": {
+      "value": 0.46091307066916826,
+      "source": "measured",
+      "ref": "honeypot",
+      "lo": null,
+      "hi": null,
+      "n": 4797,
+      "note": "blocked by both"
+    },
+    "hp_IP-PW": {
+      "value": 0.3068584531999166,
+      "source": "measured",
+      "ref": "honeypot",
+      "lo": null,
+      "hi": null,
+      "n": 4797,
+      "note": "blocked by both"
+    },
+    "rba_catch_DV": {
+      "value": 0.8014184397163121,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 141,
+      "note": "share of 141 ATO logins flagged (synthetic data)"
+    },
+    "rba_chal_DV": {
+      "value": 0.4300931121918776,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 9911484,
+      "note": "share of legitimate logins flagged (synthetic data)"
+    },
+    "rba_catch_GF": {
+      "value": 0.8226950354609929,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 141,
+      "note": "share of 141 ATO logins flagged (synthetic data)"
+    },
+    "rba_chal_GF": {
+      "value": 0.006386833697153726,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 9911484,
+      "note": "share of legitimate logins flagged (synthetic data)"
+    },
+    "rba_catch_AN": {
+      "value": 0.8652482269503546,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 141,
+      "note": "share of 141 ATO logins flagged (synthetic data)"
+    },
+    "rba_chal_AN": {
+      "value": 0.09046788553560697,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 9911484,
+      "note": "share of legitimate logins flagged (synthetic data)"
+    },
+    "rba_catch_IP": {
+      "value": 0.5460992907801419,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 141,
+      "note": "share of 141 ATO logins flagged (synthetic data)"
+    },
+    "rba_chal_IP": {
+      "value": 0.053114447846558596,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 9911484,
+      "note": "share of legitimate logins flagged (synthetic data)"
+    },
+    "rba_catch_SA": {
+      "value": 0.9361702127659575,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 141,
+      "note": "share of 141 ATO logins flagged (synthetic data)"
+    },
+    "rba_chal_SA": {
+      "value": 0.4919685084493906,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 9911484,
+      "note": "share of legitimate logins flagged (synthetic data)"
+    },
+    "rba_catch_RL": {
+      "value": 0.0070921985815602835,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 141,
+      "note": "share of 141 ATO logins flagged (synthetic data)"
+    },
+    "rba_chal_RL": {
+      "value": 0.02123879733852166,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 9911484,
+      "note": "share of legitimate logins flagged (synthetic data)"
+    },
+    "rba_catch_DV-GF": {
+      "value": 0.7730496453900709,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 141,
+      "note": "ATO flagged by both"
+    },
+    "rba_catch_DV-AN": {
+      "value": 0.8014184397163121,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 141,
+      "note": "ATO flagged by both"
+    },
+    "rba_catch_DV-IP": {
+      "value": 0.45390070921985815,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 141,
+      "note": "ATO flagged by both"
+    },
+    "rba_catch_DV-SA": {
+      "value": 0.8014184397163121,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 141,
+      "note": "ATO flagged by both"
+    },
+    "rba_catch_DV-RL": {
+      "value": 0.0,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 141,
+      "note": "ATO flagged by both"
+    },
+    "rba_catch_GF-AN": {
+      "value": 0.8156028368794326,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 141,
+      "note": "ATO flagged by both"
+    },
+    "rba_catch_GF-IP": {
+      "value": 0.46099290780141844,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 141,
+      "note": "ATO flagged by both"
+    },
+    "rba_catch_GF-SA": {
+      "value": 0.8226950354609929,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 141,
+      "note": "ATO flagged by both"
+    },
+    "rba_catch_GF-RL": {
+      "value": 0.0070921985815602835,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 141,
+      "note": "ATO flagged by both"
+    },
+    "rba_catch_AN-IP": {
+      "value": 0.48226950354609927,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 141,
+      "note": "ATO flagged by both"
+    },
+    "rba_catch_AN-SA": {
+      "value": 0.8652482269503546,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 141,
+      "note": "ATO flagged by both"
+    },
+    "rba_catch_AN-RL": {
+      "value": 0.0070921985815602835,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 141,
+      "note": "ATO flagged by both"
+    },
+    "rba_catch_IP-SA": {
+      "value": 0.5460992907801419,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 141,
+      "note": "ATO flagged by both"
+    },
+    "rba_catch_IP-RL": {
+      "value": 0.0070921985815602835,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 141,
+      "note": "ATO flagged by both"
+    },
+    "rba_catch_SA-RL": {
+      "value": 0.0070921985815602835,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 141,
+      "note": "ATO flagged by both"
+    },
+    "rba_chal_DV-GF": {
+      "value": 0.004991684393578197,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 9911484,
+      "note": "legit flagged by both"
+    },
+    "rba_chal_DV-AN": {
+      "value": 0.07052990248483476,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 9911484,
+      "note": "legit flagged by both"
+    },
+    "rba_chal_DV-IP": {
+      "value": 0.010120280676435537,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 9911484,
+      "note": "legit flagged by both"
+    },
+    "rba_chal_DV-SA": {
+      "value": 0.4300931121918776,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 9911484,
+      "note": "legit flagged by both"
+    },
+    "rba_chal_DV-RL": {
+      "value": 0.0023743164999307873,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 9911484,
+      "note": "legit flagged by both"
+    },
+    "rba_chal_GF-AN": {
+      "value": 0.006110891164229292,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 9911484,
+      "note": "legit flagged by both"
+    },
+    "rba_chal_GF-IP": {
+      "value": 0.00040982763025193807,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 9911484,
+      "note": "legit flagged by both"
+    },
+    "rba_chal_GF-SA": {
+      "value": 0.006386833697153726,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 9911484,
+      "note": "legit flagged by both"
+    },
+    "rba_chal_GF-RL": {
+      "value": 3.7128647940106646e-05,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 9911484,
+      "note": "legit flagged by both"
+    },
+    "rba_chal_AN-IP": {
+      "value": 0.003270650489876188,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 9911484,
+      "note": "legit flagged by both"
+    },
+    "rba_chal_AN-SA": {
+      "value": 0.09046788553560697,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 9911484,
+      "note": "legit flagged by both"
+    },
+    "rba_chal_AN-RL": {
+      "value": 0.0003677552221241542,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 9911484,
+      "note": "legit flagged by both"
+    },
+    "rba_chal_IP-SA": {
+      "value": 0.053114447846558596,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 9911484,
+      "note": "legit flagged by both"
+    },
+    "rba_chal_IP-RL": {
+      "value": 0.0019461263318389052,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 9911484,
+      "note": "legit flagged by both"
+    },
+    "rba_chal_SA-RL": {
+      "value": 0.004410540338863484,
+      "source": "measured",
+      "ref": "rba",
+      "lo": null,
+      "hi": null,
+      "n": 9911484,
+      "note": "legit flagged by both"
+    },
+    "st_reauth": {
+      "value": 0.5,
+      "source": "assumed",
+      "ref": null,
+      "lo": 0.2,
+      "hi": 2.0,
+      "n": null,
+      "note": "extra re-auths per session; LANL upper bound 19.24 (scanned in 07)"
+    },
+    "mfa_bot": {
+      "value": 1.0,
+      "source": "literature",
+      "ref": "google2019",
+      "lo": 0.99,
+      "hi": 1.0,
+      "n": null,
+      "note": "on-device prompt blocked 100% of automated bots"
+    },
+    "mfa_ato": {
+      "value": 0.9856,
+      "source": "literature",
+      "ref": "msft2023",
+      "lo": 0.95,
+      "hi": 0.995,
+      "n": null,
+      "note": "MFA risk reduction 98.56% when credentials leaked"
+    },
+    "ht": {
+      "value": 1.0,
+      "source": "literature",
+      "ref": "google2019",
+      "lo": 0.99,
+      "hi": 1.0,
+      "n": null,
+      "note": "security keys: no victims of targeted phishing in study"
+    },
+    "captcha_block": {
+      "value": 0.15,
+      "source": "literature",
+      "ref": "searles2023",
+      "lo": 0.0,
+      "hi": 0.15,
+      "n": null,
+      "note": "bots solve CAPTCHAs with 85-100% accuracy -> blocks <=15%"
+    },
+    "email_block": {
+      "value": 0.73,
+      "source": "literature",
+      "ref": "google2019",
+      "lo": 0.6,
+      "hi": 0.85,
+      "n": null,
+      "note": "secondary-email challenge blocked 73% of automated bots"
+    },
+    "t_totp": {
+      "value": 15.1,
+      "source": "literature",
+      "ref": "reese2019",
+      "lo": 10.7,
+      "hi": 23.3,
+      "n": null,
+      "note": "TOTP median s (IQR range)"
+    },
+    "t_u2f": {
+      "value": 9.1,
+      "source": "literature",
+      "ref": "reese2019",
+      "lo": 4.5,
+      "hi": 16.3,
+      "n": null,
+      "note": "U2F key median s (IQR range)"
+    },
+    "t_captcha": {
+      "value": 3.7,
+      "source": "literature",
+      "ref": "searles2023",
+      "lo": 3.1,
+      "hi": 26.0,
+      "n": null,
+      "note": "click reCAPTCHA median 3.7 s; image types up to 26 s"
+    },
+    "t_email": {
+      "value": 31.02,
+      "source": "literature",
+      "ref": "wiefling2020",
+      "lo": 20.0,
+      "hi": 48.0,
+      "n": null,
+      "note": "median 42 s with email re-auth minus 10.98 s without"
+    },
+    "t_password": {
+      "value": 10.98,
+      "source": "literature",
+      "ref": "wiefling2020",
+      "lo": 8.0,
+      "hi": 14.0,
+      "n": null,
+      "note": "median password-only login time"
+    },
+    "w_auto": {
+      "value": 0.5,
+      "source": "assumed",
+      "ref": null,
+      "lo": 0.3,
+      "hi": 0.7,
+      "n": null,
+      "note": "share of threat that is automated guessing"
+    },
+    "dv_auto_flag": {
+      "value": 1.0,
+      "source": "assumed",
+      "ref": null,
+      "lo": 0.8,
+      "hi": 1.0,
+      "n": null,
+      "note": "bots arrive from an unseen device"
+    },
+    "gf_auto_flag": {
+      "value": 0.5,
+      "source": "assumed",
+      "ref": null,
+      "lo": 0.2,
+      "hi": 0.8,
+      "n": null,
+      "note": "bots arrive from an unseen country"
+    },
+    "st_block": {
+      "value": 0.05,
+      "source": "assumed",
+      "ref": null,
+      "lo": 0.0,
+      "hi": 0.15,
+      "n": null,
+      "note": "timeout vs these attack classes"
+    },
+    "an_auto_flag": {
+      "value": 1.0,
+      "source": "assumed",
+      "ref": null,
+      "lo": 0.8,
+      "hi": 1.0,
+      "n": null,
+      "note": "bots arrive from an unseen network"
+    },
+    "pw_cost_s": {
+      "value": 3.0,
+      "source": "assumed",
+      "ref": null,
+      "lo": 1.0,
+      "hi": 10.0,
+      "n": null,
+      "note": "amortised s/login for stricter policy"
+    },
+    "lockout_cost_s": {
+      "value": 60.0,
+      "source": "assumed",
+      "ref": null,
+      "lo": 30.0,
+      "hi": 300.0,
+      "n": null,
+      "note": "s lost when wrongly blocked"
+    },
+    "kappa": {
+      "value": 0.5,
+      "source": "assumed",
+      "ref": null,
+      "lo": 0.25,
+      "hi": 1.0,
+      "n": null,
+      "note": "extra annoyance from stacked challenges"
+    },
+    "rba_catch_RL_floor": {
+      "value": 0.0,
+      "source": "logical",
+      "ref": null,
+      "lo": null,
+      "hi": null,
+      "n": null,
+      "note": ""
+    },
+    "pw_ato": {
+      "value": 0.0,
+      "source": "logical",
+      "ref": null,
+      "lo": null,
+      "hi": null,
+      "n": null,
+      "note": "ATO already has the correct password"
+    }
+  },
+  "refs": {
+    "honeypot": [
+      "Boiko & Niiakyi, SSH Honeypot Botnet Dataset v2 (Zenodo 19731615)",
+      "https://zenodo.org/records/19731615"
+    ],
+    "rba": [
+      "Wiefling et al., Login Data Set for Risk-Based Authentication (Zenodo 6782156) - synthetic",
+      "https://zenodo.org/records/6782156"
+    ],
+    "lanl": [
+      "Kent, LANL User-Computer Authentication Associations in Time",
+      "https://csr.lanl.gov/data/auth/"
+    ],
+    "google2019": [
+      "Google Security Blog 2019, account hygiene study with NYU/UCSD",
+      "https://security.googleblog.com/2019/05/new-research-how-effective-is-basic.html"
+    ],
+    "msft2023": [
+      "Meyer et al. 2023, How effective is MFA at deterring cyberattacks? (Microsoft)",
+      "https://www.microsoft.com/en-us/research/publication/how-effective-is-multifactor-authentication-at-deterring-cyberattacks/"
+    ],
+    "reese2019": [
+      "Reese et al. 2019, A Usability Study of Five 2FA Methods (SOUPS)",
+      "https://par.nsf.gov/servlets/purl/10110669"
+    ],
+    "searles2023": [
+      "Searles et al. 2023, An Empirical Study & Evaluation of Modern CAPTCHAs (USENIX Sec)",
+      "https://www.usenix.org/publications/loginonline/observing-captchas-%E2%80%9C-wild%E2%80%9D"
+    ],
+    "wiefling2020": [
+      "Wiefling et al. 2020, More Than Just Good Passwords? RBA usability study",
+      "https://arxiv.org/html/2010.00339v1"
+    ]
+  }
+}

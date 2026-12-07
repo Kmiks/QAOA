@@ -1,0 +1,254 @@
+{
+  "pareto": {
+    "n_configs": 4096,
+    "n_frontier": 11,
+    "coverage_max": 1.0,
+    "coverage_min": -14.32192266276902,
+    "configs_with_coverage_gt_1": 0,
+    "frontier": [
+      {
+        "set": "(empty)",
+        "coverage": 0.0,
+        "seconds": 0.0
+      },
+      {
+        "set": "GF",
+        "coverage": 0.4827836879432624,
+        "seconds": 0.19811958128570858
+      },
+      {
+        "set": "RL, GF",
+        "coverage": 0.630213409089901,
+        "seconds": 1.4724474215970083
+      },
+      {
+        "set": "AN",
+        "coverage": 0.6808156028368795,
+        "seconds": 2.806313809314528
+      },
+      {
+        "set": "GF, AN",
+        "coverage": 0.813056914893617,
+        "seconds": 3.1939932345146294
+      },
+      {
+        "set": "IP, AN",
+        "coverage": 0.8208668981943501,
+        "seconds": 5.993180680108044
+      },
+      {
+        "set": "IP, PW, GF",
+        "coverage": 0.8458260814604873,
+        "seconds": 6.384986452079224
+      },
+      {
+        "set": "RL, IP, AN",
+        "coverage": 0.8482459338505004,
+        "seconds": 7.267508520419344
+      },
+      {
+        "set": "SA",
+        "coverage": 0.9613446808510638,
+        "seconds": 7.428724477585798
+      },
+      {
+        "set": "GF, SA",
+        "coverage": 0.9656687659574469,
+        "seconds": 7.774124443927873
+      },
+      {
+        "set": "HT",
+        "coverage": 1.0,
+        "seconds": 9.1
+      }
+    ],
+    "alpha": {
+      "0.2": {
+        "optimum": "GF, AN",
+        "matches_qubo_optimum": true,
+        "on_frontier": true,
+        "coverage": 0.813056914893617,
+        "seconds": 3.1939932345146294,
+        "seconds_per_coverage_point": 0.15
+      },
+      "0.35": {
+        "optimum": "SA",
+        "matches_qubo_optimum": true,
+        "on_frontier": true,
+        "coverage": 0.9613446808510638,
+        "seconds": 7.428724477585798,
+        "seconds_per_coverage_point": 0.32307692307692304
+      },
+      "0.5": {
+        "optimum": "HT",
+        "matches_qubo_optimum": true,
+        "on_frontier": true,
+        "coverage": 1.0,
+        "seconds": 9.1,
+        "seconds_per_coverage_point": 0.6
+      },
+      "0.65": {
+        "optimum": "HT",
+        "matches_qubo_optimum": true,
+        "on_frontier": true,
+        "coverage": 1.0,
+        "seconds": 9.1,
+        "seconds_per_coverage_point": 1.1142857142857143
+      },
+      "0.8": {
+        "optimum": "HT",
+        "matches_qubo_optimum": true,
+        "on_frontier": true,
+        "coverage": 1.0,
+        "seconds": 9.1,
+        "seconds_per_coverage_point": 2.4000000000000004
+      }
+    },
+    "configs_with_negative_coverage": 3015
+  },
+  "truncation_check": {
+    "0.2": {
+      "qubo_optimum": "GF, AN",
+      "independence_union_optimum": "GF, AN",
+      "same": true
+    },
+    "0.35": {
+      "qubo_optimum": "SA",
+      "independence_union_optimum": "GF, SA",
+      "same": false
+    },
+    "0.5": {
+      "qubo_optimum": "HT",
+      "independence_union_optimum": "GF, SA",
+      "same": false
+    },
+    "0.65": {
+      "qubo_optimum": "HT",
+      "independence_union_optimum": "HT",
+      "same": true
+    },
+    "0.8": {
+      "qubo_optimum": "HT",
+      "independence_union_optimum": "HT",
+      "same": true
+    }
+  },
+  "ht_one_at_a_time": {
+    "nominal": {
+      "S": 1.0,
+      "C": 0.15166666666666667,
+      "seconds": 9.1
+    },
+    "S_down_direct": {
+      "0.2": null,
+      "0.35": null,
+      "0.5": {
+        "value": 0.989,
+        "new_optimum": "SA"
+      },
+      "0.65": {
+        "value": 0.977,
+        "new_optimum": "GF, SA"
+      },
+      "0.8": {
+        "value": 0.971,
+        "new_optimum": "GF, SA"
+      }
+    },
+    "S_down_input_level": {
+      "0.2": null,
+      "0.35": null,
+      "0.5": {
+        "value": 0.989,
+        "new_optimum": "SA"
+      },
+      "0.65": {
+        "value": 0.993,
+        "new_optimum": "HT, GF"
+      },
+      "0.8": {
+        "value": 0.997,
+        "new_optimum": "HT, GF"
+      }
+    },
+    "seconds_up": {
+      "0.2": null,
+      "0.35": null,
+      "0.5": {
+        "value": 9.75,
+        "new_optimum": "SA"
+      },
+      "0.65": {
+        "value": 11.6,
+        "new_optimum": "GF, SA"
+      },
+      "0.8": {
+        "value": 16.05,
+        "new_optimum": "GF, SA"
+      }
+    },
+    "seconds_down": {
+      "0.2": {
+        "value": 5.95,
+        "new_optimum": "HT"
+      },
+      "0.35": {
+        "value": 8.65,
+        "new_optimum": "HT"
+      },
+      "0.5": null,
+      "0.65": null,
+      "0.8": null
+    }
+  },
+  "attack_ip_sensitivity": {
+    "published_flag": {
+      "rba_catch_IP": 0.5460992907801419,
+      "S_IP": 0.43242008524831566,
+      "optima": {
+        "0.2": "GF, AN",
+        "0.35": "SA",
+        "0.5": "HT",
+        "0.65": "HT",
+        "0.8": "HT"
+      }
+    },
+    "flagged_and_ip_seen_before_in_non_ato_row": {
+      "rba_catch_IP": 0.3049645390070922,
+      "S_IP": 0.3118527093617908,
+      "optima": {
+        "0.2": "GF, AN",
+        "0.35": "SA",
+        "0.5": "HT",
+        "0.65": "HT",
+        "0.8": "HT"
+      }
+    },
+    "zero": {
+      "rba_catch_IP": 0.0,
+      "S_IP": 0.15937043985824473,
+      "optima": {
+        "0.2": "GF, AN",
+        "0.35": "SA",
+        "0.5": "HT",
+        "0.65": "HT",
+        "0.8": "HT"
+      }
+    }
+  },
+  "st_scan": {
+    "grid_max": 28.856405738736473,
+    "lanl_upper_bound": 19.237603825824316,
+    "nominal": 0.5,
+    "by_alpha": {
+      "0.2": null,
+      "0.35": {
+        "last_value_with_different_optimum": 0.0,
+        "optimum_there": "SA, ST"
+      },
+      "0.5": null,
+      "0.65": null,
+      "0.8": null
+    }
+  }
+}

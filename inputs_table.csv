@@ -1,0 +1,49 @@
+A. Main comparison
+  alpha=0.20 p=1: ratio 0.964+-0.000 (random 0.741) P(opt) 0.007 (random 0.0002) top1 0/5 best1024 5/5  [19s]
+  alpha=0.20 p=2: ratio 0.983+-0.000 (random 0.741) P(opt) 0.009 (random 0.0002) top1 0/5 best1024 5/5  [69s]
+  alpha=0.20 p=3: ratio 0.984+-0.000 (random 0.741) P(opt) 0.009 (random 0.0002) top1 0/5 best1024 5/5  [162s]
+     optimum: GF, AN | greedy ok=True | SA 50/50
+  alpha=0.35 p=1: ratio 0.968+-0.000 (random 0.767) P(opt) 0.008 (random 0.0002) top1 0/5 best1024 5/5  [181s]
+  alpha=0.35 p=2: ratio 0.981+-0.001 (random 0.767) P(opt) 0.005 (random 0.0002) top1 0/5 best1024 5/5  [231s]
+  alpha=0.35 p=3: ratio 0.981+-0.000 (random 0.767) P(opt) 0.005 (random 0.0002) top1 0/5 best1024 5/5  [326s]
+     optimum: SA | greedy ok=True | SA 49/50
+  alpha=0.50 p=1: ratio 0.968+-0.000 (random 0.784) P(opt) 0.007 (random 0.0002) top1 0/5 best1024 5/5  [345s]
+  alpha=0.50 p=2: ratio 0.978+-0.000 (random 0.784) P(opt) 0.007 (random 0.0002) top1 0/5 best1024 5/5  [394s]
+  alpha=0.50 p=3: ratio 0.978+-0.001 (random 0.784) P(opt) 0.007 (random 0.0002) top1 0/5 best1024 5/5  [488s]
+     optimum: HT | greedy ok=True | SA 50/50
+  alpha=0.65 p=1: ratio 0.968+-0.000 (random 0.795) P(opt) 0.006 (random 0.0002) top1 0/5 best1024 5/5  [507s]
+  alpha=0.65 p=2: ratio 0.976+-0.001 (random 0.795) P(opt) 0.007 (random 0.0002) top1 0/5 best1024 5/5  [556s]
+  alpha=0.65 p=3: ratio 0.976+-0.001 (random 0.795) P(opt) 0.008 (random 0.0002) top1 0/5 best1024 5/5  [650s]
+     optimum: HT | greedy ok=True | SA 48/50
+  alpha=0.80 p=1: ratio 0.970+-0.000 (random 0.804) P(opt) 0.005 (random 0.0002) top1 0/5 best1024 5/5  [669s]
+  alpha=0.80 p=2: ratio 0.977+-0.001 (random 0.804) P(opt) 0.006 (random 0.0002) top1 0/5 best1024 5/5  [719s]
+  alpha=0.80 p=3: ratio 0.979+-0.003 (random 0.804) P(opt) 0.012 (random 0.0002) top1 1/5 best1024 5/5  [813s]
+     optimum: HT | greedy ok=True | SA 49/50
+B. Near-optimal analysis
+  alpha=0.2: 31 configs within 1% of range
+  alpha=0.35: 47 configs within 1% of range
+  alpha=0.5: 48 configs within 1% of range
+  alpha=0.65: 55 configs within 1% of range
+  alpha=0.8: 73 configs within 1% of range
+C. Sensitivity analysis
+  alpha=0.2: nominal optimum recurs in 41.6% of 1000 draws
+  alpha=0.35: nominal optimum recurs in 2.8% of 1000 draws
+  alpha=0.5: nominal optimum recurs in 62.7% of 1000 draws
+  alpha=0.65: nominal optimum recurs in 61.1% of 1000 draws
+  alpha=0.8: nominal optimum recurs in 31.1% of 1000 draws
+  w_auto=0.3 changes optimum at alpha ['0.35']
+  w_auto=0.7 changes optimum at alpha ['0.2', '0.35', '0.5']
+  dv_auto_flag=0.8 changes optimum at alpha ['0.35']
+  gf_auto_flag=0.2 changes optimum at alpha ['0.2']
+  gf_auto_flag=0.8 changes optimum at alpha ['0.35']
+  an_auto_flag=0.8 changes optimum at alpha ['0.2']
+  pw_cost_s=1.0 changes optimum at alpha ['0.2', '0.35']
+  lockout_cost_s=30.0 changes optimum at alpha ['0.2']
+D. Scaling
+  n=4: done [847s]
+  n=6: done [875s]
+  n=8: done [906s]
+  n=10: done [941s]
+  n=12: done [951s]
+E. Noise estimate
+Done in 951s

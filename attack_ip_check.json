@@ -1,0 +1,82 @@
+[
+  {
+    "input": "hp_IP",
+    "table": 0.31874,
+    "json": 0.31874087971648946,
+    "json_path": "honeypot_params.json:block_rate[IP]",
+    "independent": 0.31874087971648946,
+    "match": true
+  },
+  {
+    "input": "hp_RL-IP",
+    "table": 0.06462,
+    "json": 0.06462372316030852,
+    "json_path": "honeypot_params.json:pairwise_both_block_rate[RL-IP]",
+    "independent": 0.06462372316030852,
+    "match": true
+  },
+  {
+    "input": "rba_chal_DV",
+    "table": 0.43009,
+    "json": 0.4300931121918776,
+    "json_path": "rba_params.json:challenge_rate_on_legit[DV]",
+    "independent": 0.4300931121918776,
+    "match": true
+  },
+  {
+    "input": "rba_chal_SA",
+    "table": 0.49197,
+    "json": 0.4919685084493906,
+    "json_path": "rba_params.json:challenge_rate_on_legit[SA]",
+    "independent": 0.4919685084493906,
+    "match": true
+  },
+  {
+    "input": "rba_chal_RL",
+    "table": 0.02124,
+    "json": 0.02123879733852166,
+    "json_path": "rba_params.json:challenge_rate_on_legit[RL]",
+    "independent": 0.02123879733852166,
+    "match": true
+  },
+  {
+    "input": "rba_catch_DV-IP",
+    "table": 0.4539,
+    "json": 0.45390070921985815,
+    "json_path": "rba_params.json:pair_both_catch_on_ato[DV-IP]",
+    "independent": 0.45390070921985815,
+    "match": true
+  },
+  {
+    "input": "rba_catch_GF-RL",
+    "table": 0.00709,
+    "json": 0.0070921985815602835,
+    "json_path": "rba_params.json:pair_both_catch_on_ato[GF-RL]",
+    "independent": 0.0070921985815602835,
+    "match": true
+  },
+  {
+    "input": "rba_catch_IP-SA",
+    "table": 0.5461,
+    "json": 0.5460992907801419,
+    "json_path": "rba_params.json:pair_both_catch_on_ato[IP-SA]",
+    "independent": 0.5460992907801419,
+    "match": true
+  },
+  {
+    "input": "rba_chal_DV-GF",
+    "table": 0.00499,
+    "json": 0.004991684393578197,
+    "json_path": "rba_params.json:pair_both_challenge_on_legit[DV-GF]",
+    "independent": 0.004991684393578197,
+    "match": true
+  },
+  {
+    "input": "rba_chal_SA-RL",
+    "table": 0.00441,
+    "json": 0.004410540338863484,
+    "json_path": "rba_params.json:pair_both_challenge_on_legit[SA-RL]",
+    "independent": 0.004410540338863484,
+    "match": true
+  }
+]

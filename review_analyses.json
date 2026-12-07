@@ -1,0 +1,110 @@
+{
+  "source": "Login Data Set for Risk-Based Authentication, Zenodo record 6782156 (CC BY 4.0)",
+  "url": "https://zenodo.org/records/6782156",
+  "data_nature": "SYNTHETIC feature values derived from real login behaviour; not real user records",
+  "attack_class": "account takeover (labelled by the service's incident response team)",
+  "descriptives": {
+    "rows": 31269264,
+    "users": 4304857,
+    "successful_logins": 12541442,
+    "ato_logins": 141,
+    "ato_users": 138,
+    "attack_ip_logins": 3096977,
+    "legit_logins_used": 9911484,
+    "share_ato_that_are_first_login": 0.3404255319148936,
+    "share_ato_successful": 0.9929078014184397
+  },
+  "definitions": {
+    "DV": "user agent string never seen before for this user",
+    "GF": "country never seen before for this user",
+    "AN": "ASN never seen before for this user",
+    "IP": "Is Attack IP flag",
+    "SA": "any of new UA, new country, new ASN, attack IP",
+    "RL": ">= 5 failed attempts on this account in the previous 60 min",
+    "legit_population": "successful, non-ATO logins, excluding each user's first-ever login"
+  },
+  "catch_rate_on_ato": {
+    "DV": 0.8014184397163121,
+    "GF": 0.8226950354609929,
+    "AN": 0.8652482269503546,
+    "IP": 0.5460992907801419,
+    "SA": 0.9361702127659575,
+    "RL": 0.0070921985815602835
+  },
+  "catch_rate_95ci": {
+    "DV": [
+      0.7279646270433555,
+      0.8588833503333098
+    ],
+    "GF": [
+      0.7513503390842607,
+      0.8769222014013455
+    ],
+    "AN": [
+      0.7991140974492768,
+      0.9120075692542118
+    ],
+    "IP": [
+      0.46378516802037467,
+      0.6259680520489975
+    ],
+    "SA": [
+      0.8831444295568818,
+      0.9660591141764103
+    ],
+    "RL": [
+      0.0012530139445820175,
+      0.03907794069828302
+    ]
+  },
+  "challenge_rate_on_legit": {
+    "DV": 0.4300931121918776,
+    "GF": 0.006386833697153726,
+    "AN": 0.09046788553560697,
+    "IP": 0.053114447846558596,
+    "SA": 0.4919685084493906,
+    "RL": 0.02123879733852166
+  },
+  "challenge_rate_on_legit_incl_first_login": {
+    "DV": 0.5495983590858429,
+    "GF": 0.2147401442051232,
+    "AN": 0.2811900231730326,
+    "IP": 0.06414126699125816,
+    "SA": 0.5984989437300848,
+    "RL": 0.016785179082682164
+  },
+  "pair_both_catch_on_ato": {
+    "DV-GF": 0.7730496453900709,
+    "DV-AN": 0.8014184397163121,
+    "DV-IP": 0.45390070921985815,
+    "DV-SA": 0.8014184397163121,
+    "DV-RL": 0.0,
+    "GF-AN": 0.8156028368794326,
+    "GF-IP": 0.46099290780141844,
+    "GF-SA": 0.8226950354609929,
+    "GF-RL": 0.0070921985815602835,
+    "AN-IP": 0.48226950354609927,
+    "AN-SA": 0.8652482269503546,
+    "AN-RL": 0.0070921985815602835,
+    "IP-SA": 0.5460992907801419,
+    "IP-RL": 0.0070921985815602835,
+    "SA-RL": 0.0070921985815602835
+  },
+  "pair_both_challenge_on_legit": {
+    "DV-GF": 0.004991684393578197,
+    "DV-AN": 0.07052990248483476,
+    "DV-IP": 0.010120280676435537,
+    "DV-SA": 0.4300931121918776,
+    "DV-RL": 0.0023743164999307873,
+    "GF-AN": 0.006110891164229292,
+    "GF-IP": 0.00040982763025193807,
+    "GF-SA": 0.006386833697153726,
+    "GF-RL": 3.7128647940106646e-05,
+    "AN-IP": 0.003270650489876188,
+    "AN-SA": 0.09046788553560697,
+    "AN-RL": 0.0003677552221241542,
+    "IP-SA": 0.053114447846558596,
+    "IP-RL": 0.0019461263318389052,
+    "SA-RL": 0.004410540338863484
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "measured": true,
+  "source": "LANL User-Computer Authentication Associations in Time (Kent 2014)",
+  "url": "https://csr.lanl.gov/data/auth/",
+  "file": "lanl-auth-dataset-1-00.bz2",
+  "rows": 5000000,
+  "users": 8919,
+  "computers": 10915,
+  "auths_per_user_day_median": 122.0,
+  "auths_per_user_day_mean": 296.8063635284341,
+  "st_idle_timeout_s": 900,
+  "dv_new_computer_rate": null,
+  "caveats": [
+    "Successful authentications only; includes service/computer accounts.",
+    "An 'authentication event' is not the same as an interactive user login."
+  ],
+  "st_extra_reauth_per_login_upper_bound": 19.237603825824316
+}

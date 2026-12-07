@@ -1,0 +1,55 @@
+Nominal optima: {0.2: 'GF, AN', 0.35: 'SA', 0.5: 'HT', 0.65: 'HT', 0.8: 'HT'}
+A. Pareto: 11 of 4096 configurations are on the frontier; coverage range [-14.322, 1.000], 0 configs have second-order coverage > 1
+   alpha=0.2: optimum GF, AN (on frontier: True, same as QUBO: True), coverage 0.813, 3.19 s/login, pays up to 0.15 s per +1 point
+   alpha=0.35: optimum SA (on frontier: True, same as QUBO: True), coverage 0.961, 7.43 s/login, pays up to 0.32 s per +1 point
+   alpha=0.5: optimum HT (on frontier: True, same as QUBO: True), coverage 1.000, 9.10 s/login, pays up to 0.60 s per +1 point
+   alpha=0.65: optimum HT (on frontier: True, same as QUBO: True), coverage 1.000, 9.10 s/login, pays up to 1.11 s per +1 point
+   alpha=0.8: optimum HT (on frontier: True, same as QUBO: True), coverage 1.000, 9.10 s/login, pays up to 2.40 s per +1 point
+   frontier:    0.00 s  coverage 0.000  (empty)
+   frontier:    0.20 s  coverage 0.483  GF
+   frontier:    1.47 s  coverage 0.630  RL, GF
+   frontier:    2.81 s  coverage 0.681  AN
+   frontier:    3.19 s  coverage 0.813  GF, AN
+   frontier:    5.99 s  coverage 0.821  IP, AN
+   frontier:    6.38 s  coverage 0.846  IP, PW, GF
+   frontier:    7.27 s  coverage 0.848  RL, IP, AN
+   frontier:    7.43 s  coverage 0.961  SA
+   frontier:    7.77 s  coverage 0.966  GF, SA
+   frontier:    9.10 s  coverage 1.000  HT
+   truncation check alpha=0.2: QUBO GF, AN | independence-union objective GF, AN
+   truncation check alpha=0.35: QUBO SA | independence-union objective GF, SA
+   truncation check alpha=0.5: QUBO HT | independence-union objective GF, SA
+   truncation check alpha=0.65: QUBO HT | independence-union objective HT
+   truncation check alpha=0.8: QUBO HT | independence-union objective HT
+   configurations with second-order coverage < 0: 3015
+B. HT one-at-a-time (nominal S=1.000, 9.1 s/login, C=0.1517)
+   S_down_direct        alpha=0.2: no change over scanned range
+   S_down_direct        alpha=0.35: no change over scanned range
+   S_down_direct        alpha=0.5: optimum changes at 0.989 -> SA
+   S_down_direct        alpha=0.65: optimum changes at 0.977 -> GF, SA
+   S_down_direct        alpha=0.8: optimum changes at 0.971 -> GF, SA
+   S_down_input_level   alpha=0.2: no change over scanned range
+   S_down_input_level   alpha=0.35: no change over scanned range
+   S_down_input_level   alpha=0.5: optimum changes at 0.989 -> SA
+   S_down_input_level   alpha=0.65: optimum changes at 0.993 -> HT, GF
+   S_down_input_level   alpha=0.8: optimum changes at 0.997 -> HT, GF
+   seconds_up           alpha=0.2: no change over scanned range
+   seconds_up           alpha=0.35: no change over scanned range
+   seconds_up           alpha=0.5: optimum changes at 9.75 -> SA
+   seconds_up           alpha=0.65: optimum changes at 11.6 -> GF, SA
+   seconds_up           alpha=0.8: optimum changes at 16.05 -> GF, SA
+   seconds_down         alpha=0.2: optimum changes at 5.95 -> HT
+   seconds_down         alpha=0.35: optimum changes at 8.65 -> HT
+   seconds_down         alpha=0.5: no change over scanned range
+   seconds_down         alpha=0.65: no change over scanned range
+   seconds_down         alpha=0.8: no change over scanned range
+C. IP catch rate 0.546 (published_flag): S_IP=0.432, optima {'0.2': 'GF, AN', '0.35': 'SA', '0.5': 'HT', '0.65': 'HT', '0.8': 'HT'}
+C. IP catch rate 0.305 (flagged_and_ip_seen_before_in_non_ato_row): S_IP=0.312, optima {'0.2': 'GF, AN', '0.35': 'SA', '0.5': 'HT', '0.65': 'HT', '0.8': 'HT'}
+C. IP catch rate 0.000 (zero): S_IP=0.159, optima {'0.2': 'GF, AN', '0.35': 'SA', '0.5': 'HT', '0.65': 'HT', '0.8': 'HT'}
+D. ST re-auth cost scanned 0..28.86 (nominal 0.5, LANL upper bound 19.237603825824316)
+   alpha=0.2: optimum identical at every value
+   alpha=0.35: optimum differs from nominal up to 0.0 -> SA, ST
+   alpha=0.5: optimum identical at every value
+   alpha=0.65: optimum identical at every value
+   alpha=0.8: optimum identical at every value
+Saved outputs/review_analyses.json, figures/fig6_pareto.png

@@ -1,0 +1,20 @@
+{
+  "rows": 31269264,
+  "unique_ips": 3512330,
+  "ips_with_mixed_flag": 0,
+  "flagged_ips": 82975,
+  "flagged_row_share": 0.09904220962795926,
+  "ato_logins": 141,
+  "ato_logins_flagged": 77,
+  "ato_flagged_ip_seen_before_any": 49,
+  "ato_flagged_ip_seen_before_non_ato": 43,
+  "ato_unflagged_ip_seen_before_any": 20,
+  "non_ato_flagged_rows": 3096900,
+  "non_ato_flagged_ip_seen_before_share": 0.9731008427782621,
+  "ato_ips": 111,
+  "rows_on_ato_ips": 618,
+  "ato_rows_on_ato_ips": 141,
+  "flag_share_failed_logins": 0.1224107106528458,
+  "flag_share_successful_non_ato": 0.06414126699125816,
+  "definition_from_docs": "IP address was found in known attacker data set (construction of that set not documented)"
+}
