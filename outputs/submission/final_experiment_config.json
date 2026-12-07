@@ -1,0 +1,48 @@
+{
+  "run_id": null,
+  "recommended_run_id_format": "submission-YYYYMMDD-HHMMSS",
+  "quick_mode": false,
+  "alphas": [
+    0.2,
+    0.35,
+    0.5,
+    0.65,
+    0.8
+  ],
+  "qaoa_depths": [
+    1,
+    2,
+    3
+  ],
+  "qaoa_seeds_per_setting": 5,
+  "cobyla_restarts_per_seed": 10,
+  "cobyla_maxiter": "300 * depth per restart",
+  "post_optimization_samples_per_qaoa_run": 1024,
+  "simulated_annealing_restarts_per_alpha": 50,
+  "annealing_proposals_per_restart": 3000,
+  "sensitivity_draws": 1000,
+  "master_seed": 651,
+  "model": "Original pairwise QUBO; bounded independence union is comparison-only exhaustive analysis",
+  "baseline_core_experiment_runtime_seconds": 950.2691555023193,
+  "full_pipeline_wall_clock_budget_minutes": "At least 30; full prior pipeline runtime not recorded as one measurement",
+  "recommended_available_ram_gb": 8,
+  "documented_rba_peak_ram_gb": 4,
+  "upper_bound_estimates": {
+    "main_qaoa_statevector_expectation_evaluations": 450000,
+    "scaling_qaoa_statevector_expectation_evaluations": 126000,
+    "total_qaoa_statevector_expectation_evaluations": 576000,
+    "simulated_annealing_flip_proposals": 750000,
+    "post_optimization_samples_main_and_scaling": 98304,
+    "sensitivity_configuration_energies": 20480000
+  },
+  "datasets": {
+    "required": [
+      "data/ssh_honeypot_dataset.csv",
+      "data/rba-dataset.zip"
+    ],
+    "optional_manual": [
+      "data/lanl-auth-dataset-1-00.bz2"
+    ]
+  },
+  "execution_policy": "Prepared but not launched; use a unique RunId so saved outputs are not overwritten"
+}

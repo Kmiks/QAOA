@@ -17,10 +17,11 @@ Output: outputs/honeypot_params.json
 import json, re, os
 import numpy as np
 import pandas as pd
+from project_paths import OUTPUT_DIR
 
 DATA = "data/ssh_honeypot_dataset.csv"
-OUT = "outputs/honeypot_params.json"
-os.makedirs("outputs", exist_ok=True)
+OUT = OUTPUT_DIR / "honeypot_params.json"
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # Primary settings (sensitivity grid reported below)
 RL_K, RL_WINDOW = 5, "1h"        # block an IP's attempt if it already made >= K attempts in WINDOW

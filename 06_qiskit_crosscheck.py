@@ -42,6 +42,10 @@ def qubo_to_ising(Q):
     return SparsePauliOp(list(terms), np.array(list(terms.values()))).simplify()
 
 
+def crosscheck_exit_code(worst_diag, worst_prob, tolerance=1e-9):
+    return 0 if worst_diag < tolerance and worst_prob < tolerance else 1
+
+
 def main():
     I, _ = load_inputs()
     S, C, R, F, _, _ = build(values(I))
@@ -73,9 +77,11 @@ def main():
             worst_prob = max(worst_prob, d)
             print(f"  alpha={alpha} p={p}: max |P_qiskit - P_numpy| = {d:.2e}  (largest prob {q_probs.max():.4f} vs uniform {1 / 2 ** n:.4f})")
     print(f"Max Ising-diagonal error: {worst_diag:.2e}")
-    ok = worst_diag < 1e-9 and worst_prob < 1e-9
+    exit_code = crosscheck_exit_code(worst_diag, worst_prob)
+    ok = exit_code == 0
     print("PASS: NumPy simulator matches Qiskit" if ok else "FAIL: mismatch")
+    return exit_code
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

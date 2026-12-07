@@ -17,12 +17,17 @@ Run: python3 05_run_experiment.py          (about 5-10 minutes on a laptop)
      python3 05_run_experiment.py --quick  (fewer seeds/draws for testing)
 """
 import json, os, sys, time, csv
+import platform
+from pathlib import Path
+from importlib import metadata as package_metadata
 import numpy as np
 from scipy.optimize import minimize
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from model import CONTROLS, NAMES, load_inputs, values, sample_inputs, build, build_qubo, all_energies
+from model import (CONTROLS, NAMES, MODEL_VERSION, load_inputs, values, sample_inputs,
+                   build, build_qubo, all_energies)
+from project_paths import OUTPUT_DIR, FIGURES_DIR, RUN_ID
 
 QUICK = "--quick" in sys.argv
 ALPHAS = [0.2, 0.35, 0.5, 0.65, 0.8]
@@ -35,8 +40,13 @@ MC_DRAWS = 100 if QUICK else 1000
 NEAR_TOL = 0.01      # "near-optimal" everywhere = E <= E_min + 0.01 * (E_max - E_min), i.e. within 1% of the energy RANGE
 MASTER_SEED = 651
 UNIF_RNG = np.random.default_rng([MASTER_SEED, 1024])
-os.makedirs("outputs", exist_ok=True)
-os.makedirs("figures", exist_ok=True)
+if RUN_ID == "legacy":
+    RUN_ID = time.strftime("standalone-%Y%m%d-%H%M%S")
+    RESULTS_DIR = Path("experiments") / RUN_ID / "outputs"
+    RESULTS_FIGURES_DIR = Path("experiments") / RUN_ID / "figures"
+else:
+    RESULTS_DIR = OUTPUT_DIR
+    RESULTS_FIGURES_DIR = FIGURES_DIR
 
 
 def label(bits, names=CONTROLS):
@@ -69,19 +79,41 @@ def qaoa_state(Ecirc, n, gammas, betas):
 def run_qaoa(E, n, p, rng, restarts=N_RESTARTS):
     """Minimise <E>. Circuit uses E scaled to unit range (equivalent to rescaling gamma)."""
     span = E.max() - E.min()
+    if np.isclose(span, 0.0):
+        return float(E.min()), np.full(len(E), 1 / len(E)), np.zeros(2 * p), {
+            "evaluation_count": 0, "status": "constant_energy", "success": True,
+            "runtime_s": 0.0, "restart_statuses": []}
     Ecirc = (E - E.min()) / span
+    started = time.perf_counter()
+    evaluation_count = 0
     def f(theta):
+        nonlocal evaluation_count
+        evaluation_count += 1
         pr = np.abs(qaoa_state(Ecirc, n, theta[:p], theta[p:])) ** 2
         return float(pr @ E)
     best = None
+    statuses = []
     for _ in range(restarts):
         x0 = np.concatenate([rng.uniform(0, 2 * np.pi, p), rng.uniform(0, np.pi / 2, p)])
         r = minimize(f, x0, method="COBYLA", options={"maxiter": 300 * p, "rhobeg": 0.5})
+        statuses.append({"success": bool(r.success), "status": int(r.status),
+                         "message": str(r.message), "nfev": int(r.nfev)})
         if best is None or r.fun < best.fun:
             best = r
     probs = np.abs(qaoa_state(Ecirc, n, best.x[:p], best.x[p:])) ** 2
     probs = probs / probs.sum()
-    return best.fun, probs, best.x
+    return best.fun, probs, best.x, {
+        "evaluation_count": int(evaluation_count), "status": str(best.message),
+        "success": bool(best.success), "runtime_s": time.perf_counter() - started,
+        "restart_statuses": statuses}
+
+
+def expected_best_energy(E, draws):
+    """Exact expected minimum of independent uniform samples from the energy list."""
+    unique, counts = np.unique(E, return_counts=True)
+    cdf_before = np.concatenate(([0.0], np.cumsum(counts[:-1]) / len(E)))
+    cdf_through = np.cumsum(counts) / len(E)
+    return float(np.sum(unique * ((1 - cdf_before) ** draws - (1 - cdf_through) ** draws)))
 
 
 def qaoa_metrics(E, probs, rng, exp_val):
@@ -90,24 +122,49 @@ def qaoa_metrics(E, probs, rng, exp_val):
     opt = np.isclose(E, Emin, atol=1e-9)
     near = E <= Emin + NEAR_TOL * span
     shots = rng.choice(len(E), size=SHOTS, p=probs)
-    top1 = int(np.argmax(probs))
+    top1_ties = np.flatnonzero(np.isclose(probs, probs.max(), rtol=1e-12, atol=1e-15))
+    top1 = int(top1_ties[0])
     N = len(E)
     k_opt = int(opt.sum())
     p_unif = k_opt / N
-    # uniform-random baseline: 1024 configurations drawn uniformly at random
+    empty_energy = float(E[0])
+    objective_scale = empty_energy - float(Emin)
+    normalized_improvement = lambda improvement: (
+        float(improvement / objective_scale) if objective_scale > 1e-12 else None)
+    top1_improvement = float(np.mean(empty_energy - E[top1_ties]))
+    best1024_energy = float(E[shots].min())
+    uniform_best_energy = expected_best_energy(E, SHOTS)
+    range_score = float((Emax - exp_val) / span) if span > 1e-12 else None
+    # Uniform samples are independent draws, reported analytically rather than simulated.
     ushots = UNIF_RNG.integers(0, N, size=SHOTS)   # separate stream: leaves QAOA/scaling draws unchanged
     return {
         "n": int(np.log2(N)),
         "p_opt_x_uniform": float(probs[opt].sum() / p_unif),
         "top1_prob": float(probs[top1]),
-        "top1_gap_pct_range": float(100 * (E[top1] - Emin) / span),
-        "best1024_gap_pct_range": float(100 * (E[shots].min() - Emin) / span),
+        "top1_gap_pct_range": float(100 * (E[top1] - Emin) / span) if span > 1e-12 else 0.0,
+        "best1024_gap_pct_range": float(100 * (best1024_energy - Emin) / span) if span > 1e-12 else 0.0,
         "uniform_best1024_is_opt": bool(opt[ushots].any()),
-        "uniform_best1024_gap_pct_range": float(100 * (E[ushots].min() - Emin) / span),
+        "uniform_best1024_gap_pct_range": float(100 * (E[ushots].min() - Emin) / span) if span > 1e-12 else 0.0,
         "uniform_best1024_p_hit_exact": float(1 - (1 - p_unif) ** SHOTS),
         "expected_energy": float(exp_val),
-        "approx_ratio": float((Emax - exp_val) / span),
-        "random_ratio": float((Emax - E.mean()) / span),
+        "raw_expected_energy": float(exp_val),
+        "absolute_optimality_gap": float(exp_val - Emin),
+        "expected_objective_improvement_from_empty": float(empty_energy - exp_val),
+        "expected_improvement_fraction_empty_to_optimum": normalized_improvement(empty_energy - exp_val),
+        "top1_objective_improvement_from_empty": top1_improvement,
+        "top1_improvement_fraction_empty_to_optimum": normalized_improvement(top1_improvement),
+        "top1_tie_count": int(len(top1_ties)),
+        "top1_tie_policy": "average improvement over all maximum-probability ties; smallest index is display representative",
+        "best1024_objective_improvement_from_empty": float(empty_energy - best1024_energy),
+        "best1024_improvement_fraction_empty_to_optimum": normalized_improvement(empty_energy - best1024_energy),
+        "uniform_best1024_expected_energy": uniform_best_energy,
+        "uniform_best1024_expected_improvement_from_empty": float(empty_energy - uniform_best_energy),
+        "probability_sampling_optimum": float(probs[opt].sum()),
+        "probability_improving_on_empty": float(probs[E < empty_energy - 1e-12].sum()),
+        "range_normalized_score": range_score,
+        "range_normalized_score_label": "range-normalized energy score (legacy midterm metric; not a standard approximation ratio)",
+        "approx_ratio": range_score,
+        "random_ratio": float((Emax - E.mean()) / span) if span > 1e-12 else None,
         "p_opt": float(probs[opt].sum()),
         "p_opt_random": float(opt.mean()),
         "top1_is_opt": bool(opt[top1]),
@@ -115,7 +172,33 @@ def qaoa_metrics(E, probs, rng, exp_val):
         "best_of_1024_is_opt": bool(opt[shots].any()),
         "near_opt_mass": float(probs[near].sum()),
         "near_opt_mass_random": float(near.mean()),
+        "statevector_expectation_evaluations": 0,
+        "post_optimization_simulated_measurement_samples": int(SHOTS),
     }
+
+
+def bootstrap_seed_summary(values, seed, n_boot=2000):
+    values = np.asarray(values, dtype=float)
+    rng = np.random.default_rng(seed)
+    samples = rng.choice(values, size=(n_boot, len(values)), replace=True).mean(axis=1)
+    return {"mean": float(values.mean()), "sd": float(values.std(ddof=1)) if len(values) > 1 else 0.0,
+            "bootstrap_95ci": [float(x) for x in np.percentile(samples, [2.5, 97.5])]}
+
+
+def environment_metadata(settings):
+    packages = {}
+    for package in ("numpy", "scipy", "pandas", "polars", "matplotlib", "qiskit"):
+        try:
+            packages[package] = package_metadata.version(package)
+        except package_metadata.PackageNotFoundError:
+            packages[package] = None
+    return {"experiment_id": RUN_ID, "configuration": settings, "model_version": MODEL_VERSION,
+            "sampler_version": "marginals-first-frechet-clipping-v1",
+            "random_seeds": {"master": MASTER_SEED, "qaoa": "derived from master, alpha, depth, and seed index",
+                             "sensitivity": [MASTER_SEED, 999]},
+            "python_version": platform.python_version(), "platform": platform.system(),
+            "platform_release": platform.release(), "machine_architecture": platform.machine(),
+            "dependencies": packages}
 
 
 # ============================================================================
@@ -160,6 +243,8 @@ def anneal(Q, rng, steps=3000, T0=0.5, T1=1e-3):
 
 # ============================================================================
 def main():
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    RESULTS_FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     t_start = time.time()
     rng = np.random.default_rng(MASTER_SEED)
     I, raw = load_inputs()
@@ -169,6 +254,12 @@ def main():
     results = {"settings": {"alphas": ALPHAS, "depths": DEPTHS, "seeds": N_SEEDS, "restarts": N_RESTARTS,
                             "shots": SHOTS, "sa_restarts": SA_RESTARTS, "mc_draws": MC_DRAWS,
                             "near_tol_fraction_of_range": NEAR_TOL, "master_seed": MASTER_SEED,
+                            "experiment_id": RUN_ID, "model_version": MODEL_VERSION,
+                            "sampler_version": "marginals-first-frechet-clipping-v1",
+                            "optimization_expectations_are_statevector": True,
+                            "shots_are_post_optimization_simulated_measurements": SHOTS,
+                            "sa_proposals_per_restart": 3000,
+                            "top1_tie_policy": "average objective improvement over maximum-probability ties; smallest index is display representative",
                             "lanl_measured": bool(raw["lanl"].get("measured"))}}
 
     # ---------------- A. main comparison ----------------
@@ -185,23 +276,49 @@ def main():
         entry = {"optimal_set": label(opt_bits), "E_opt": float(E.min()), "E_max": float(E.max()),
                  "n_optimal_ties": int(np.isclose(E, E.min(), atol=1e-9).sum()),
                  "greedy_set": label(gx), "greedy_is_opt": bool(np.isclose(ge, E.min(), atol=1e-9)),
-                 "greedy_gap": float(ge - E.min()), "sa_success_rate": sa_hits / SA_RESTARTS, "qaoa": {}}
+                 "greedy_gap": float(ge - E.min()), "sa_success_rate": sa_hits / SA_RESTARTS,
+                 "classical_sa_proposal_count": SA_RESTARTS * 3000, "qaoa": {}}
         for p in DEPTHS:
             runs = []
             for s in range(N_SEEDS):
                 srng = np.random.default_rng([MASTER_SEED, int(a * 100), p, s])
-                ev, probs, theta = run_qaoa(E, n, p, srng)
+                ev, probs, theta, optimizer = run_qaoa(E, n, p, srng)
                 m = qaoa_metrics(E, probs, srng, ev)
+                m["statevector_expectation_evaluations"] = optimizer["evaluation_count"]
+                m["optimizer_evaluation_count"] = optimizer["evaluation_count"]
+                m["optimization_status"] = optimizer["status"]
+                m["optimization_success"] = optimizer["success"]
+                m["optimization_runtime_s"] = optimizer["runtime_s"]
+                m["optimizer_restart_statuses"] = optimizer["restart_statuses"]
                 m["top1_set"] = label(X[m["top1_index"]].astype(int))
                 runs.append(m)
                 rowsA.append({"alpha": a, "p": p, "seed": s, **{k: v for k, v in m.items() if k != "top1_index"},
                               "theta": " ".join(f"{t:.6f}" for t in theta)})
             agg = {k: float(np.mean([r[k] for r in runs])) for k in
-                   ["approx_ratio", "p_opt", "near_opt_mass", "random_ratio", "p_opt_random", "near_opt_mass_random"]}
+                   ["approx_ratio", "p_opt", "near_opt_mass", "random_ratio", "p_opt_random",
+                    "near_opt_mass_random", "raw_expected_energy", "absolute_optimality_gap",
+                    "expected_objective_improvement_from_empty",
+                    "top1_objective_improvement_from_empty",
+                    "best1024_objective_improvement_from_empty",
+                    "probability_sampling_optimum", "probability_improving_on_empty",
+                    "uniform_best1024_expected_improvement_from_empty"]}
             agg.update({k + "_sd": float(np.std([r[k] for r in runs])) for k in ["approx_ratio", "p_opt"]})
             agg["top1_hits"] = int(sum(r["top1_is_opt"] for r in runs))
             agg["best1024_hits"] = int(sum(r["best_of_1024_is_opt"] for r in runs))
             agg["top1_sets"] = [r["top1_set"] for r in runs]
+            for key in ["raw_expected_energy", "absolute_optimality_gap",
+                        "expected_objective_improvement_from_empty",
+                        "top1_objective_improvement_from_empty",
+                        "best1024_objective_improvement_from_empty",
+                        "probability_sampling_optimum", "probability_improving_on_empty",
+                        "optimizer_evaluation_count", "optimization_runtime_s",
+                        "approx_ratio", "p_opt",
+                        "expected_improvement_fraction_empty_to_optimum",
+                        "top1_improvement_fraction_empty_to_optimum",
+                        "best1024_improvement_fraction_empty_to_optimum"]:
+                agg[key + "_by_seed"] = [r[key] for r in runs]
+                agg[key + "_seed_summary"] = bootstrap_seed_summary(
+                    [r[key] for r in runs], [MASTER_SEED, int(a * 100), p, 991])
             for k in ["p_opt_x_uniform", "top1_prob", "top1_gap_pct_range", "best1024_gap_pct_range",
                       "uniform_best1024_gap_pct_range", "uniform_best1024_p_hit_exact"]:
                 agg[k] = float(np.mean([r[k] for r in runs]))
@@ -216,7 +333,7 @@ def main():
         print(f"     optimum: {entry['optimal_set']} | greedy ok={entry['greedy_is_opt']} | SA {sa_hits}/{SA_RESTARTS}")
         per_alpha[a] = entry
     results["main"] = {str(k): v for k, v in per_alpha.items()}
-    with open("outputs/qaoa_runs.csv", "w", newline="") as f:
+    with open(RESULTS_DIR / "qaoa_runs.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rowsA[0].keys()))
         w.writeheader()
         w.writerows(rowsA)
@@ -292,13 +409,24 @@ def main():
             sub = np.sort(sc_rng.choice(n, nn, replace=False)) if nn < 12 else np.arange(12)
             Q = build_qubo(S[sub], C[sub], R[np.ix_(sub, sub)], F[np.ix_(sub, sub)], 0.5)
             E, X = all_energies(Q)
-            ev, probs, _ = run_qaoa(E, nn, 2, sc_rng, restarts=N_RESTARTS)
+            ev, probs, _, optimizer = run_qaoa(E, nn, 2, sc_rng, restarts=N_RESTARTS)
             m = qaoa_metrics(E, probs, sc_rng, ev)
+            m["optimizer_evaluation_count"] = optimizer["evaluation_count"]
+            m["optimization_status"] = optimizer["status"]
+            m["optimization_runtime_s"] = optimizer["runtime_s"]
             gx, ge = greedy(Q)
             scale.append({"n": nn, "rep": r, "controls": [CONTROLS[i] for i in sub],
                           "approx_ratio": m["approx_ratio"], "random_ratio": m["random_ratio"],
                           "p_opt": m["p_opt"], "p_opt_random": m["p_opt_random"],
                           "p_opt_x_uniform": m["p_opt_x_uniform"],
+                          "expected_objective_improvement_from_empty": m["expected_objective_improvement_from_empty"],
+                          "top1_objective_improvement_from_empty": m["top1_objective_improvement_from_empty"],
+                          "best1024_objective_improvement_from_empty": m["best1024_objective_improvement_from_empty"],
+                          "uniform_best1024_expected_improvement_from_empty": m["uniform_best1024_expected_improvement_from_empty"],
+                          "optimizer_evaluation_count": optimizer["evaluation_count"],
+                          "optimization_status": optimizer["status"],
+                          "optimization_runtime_s": optimizer["runtime_s"],
+                          "classical_sa_proposal_count": SA_RESTARTS * 3000,
                           "uniform_best1024_is_opt": m["uniform_best1024_is_opt"],
                           "uniform_best1024_p_hit_exact": m["uniform_best1024_p_hit_exact"],
                           "top1_is_opt": m["top1_is_opt"], "best1024_is_opt": m["best_of_1024_is_opt"],
@@ -329,7 +457,8 @@ def main():
                         "alpha": a, "zz_terms": n_pairs, "rows": noise}
 
     results["runtime_s"] = time.time() - t_start
-    json.dump(results, open("outputs/results.json", "w"), indent=2)
+    results["metadata"] = environment_metadata(results["settings"])
+    json.dump(results, open(RESULTS_DIR / "results.json", "w"), indent=2)
     make_figures(results)
     write_summary(results, I, raw)
     print(f"Done in {results['runtime_s']:.0f}s")
@@ -337,6 +466,7 @@ def main():
 
 # ============================================================================
 def make_figures(res):
+    RESULTS_FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     A = [float(a) for a in res["main"]]
     # fig2: what QAOA's single most likely answer actually is, vs the optimum (p=3, every seed)
     fig, ax = plt.subplots(1, 2, figsize=(12.5, 4.6))
@@ -369,7 +499,7 @@ def make_figures(res):
         x.grid(ls=":", alpha=0.5)
     fig.suptitle("QAOA p=3, 5 seeds per α: its single most likely answer vs the exact optimum", fontsize=11)
     plt.tight_layout()
-    plt.savefig("figures/fig2_optimal_sets.png", dpi=200, bbox_inches="tight")
+    plt.savefig(RESULTS_FIGURES_DIR / "fig2_optimal_sets.png", dpi=200, bbox_inches="tight")
     plt.close()
 
     # fig3: QAOA quality vs depth with seed error bars and random baselines
@@ -384,7 +514,7 @@ def make_figures(res):
         ax[0].axhline(g(P[0], "random_ratio"), color=cmap(k / len(A)), ls=":", lw=1)
         ax[1].errorbar(P, [g(p, "p_opt") for p in P], yerr=[g(p, "p_opt_sd") for p in P],
                        marker="o", capsize=3, color=cmap(k / len(A)), label=f"α={a}")
-    ax[0].set_title("Approximation ratio (dotted = random guess)")
+    ax[0].set_title("Range-normalized score (legacy midterm metric)")
     ax[1].set_title("P(optimum)  (random guess ≈ 1/4096)")
     for x in ax:
         x.set_xlabel("QAOA depth p")
@@ -392,7 +522,7 @@ def make_figures(res):
         x.grid(ls=":", alpha=0.6)
     ax[1].legend(fontsize=9)
     plt.tight_layout()
-    plt.savefig("figures/fig3_qaoa_depth.png", dpi=200)
+    plt.savefig(RESULTS_FIGURES_DIR / "fig3_qaoa_depth.png", dpi=200)
     plt.close()
 
     # fig4: sensitivity inclusion frequencies
@@ -412,7 +542,7 @@ def make_figures(res):
                  "random draws of all uncertain inputs")
     plt.colorbar(im, ax=ax, fraction=0.025)
     plt.tight_layout()
-    plt.savefig("figures/fig4_sensitivity.png", dpi=200)
+    plt.savefig(RESULTS_FIGURES_DIR / "fig4_sensitivity.png", dpi=200)
     plt.close()
 
     # fig5: noise
@@ -428,16 +558,22 @@ def make_figures(res):
     ax.legend()
     ax.grid(ls=":", alpha=0.6)
     plt.tight_layout()
-    plt.savefig("figures/fig5_noise.png", dpi=200)
+    plt.savefig(RESULTS_FIGURES_DIR / "fig5_noise.png", dpi=200)
     plt.close()
 
 
 def write_summary(res, I, raw):
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    def seed_interval(q, key):
+        summary = q[key + "_seed_summary"]
+        low, high = summary["bootstrap_95ci"]
+        return f"{summary['mean']:.5g} ± {summary['sd']:.3g} [{low:.5g}, {high:.5g}]"
+
     L = ["# Results summary (auto-generated by 05_run_experiment.py)", ""]
     L.append(f"LANL measured: {res['settings']['lanl_measured']}. Seeds per setting: {res['settings']['seeds']}, "
              f"COBYLA restarts: {res['settings']['restarts']}, shots: {res['settings']['shots']}.")
     L += ["", "## Optimum and baselines", "",
-          "| α | Exact optimum | Greedy | SA success | QAOA p=3 ratio (random) | P(opt) p=3 (× 1/4096) | Top-1 p=3 | Best of 1024 p=3 | Uniform best of 1024 (exact P) |",
+          "| α | Exact optimum | Greedy | SA success | QAOA p=3 range-normalized score (random) | P(opt) p=3 (× 1/4096) | Top-1 p=3 | Best of 1024 p=3 | Uniform best of 1024 (exact P) |",
           "|---|---|---|---|---|---|---|---|---|"]
     for a, e in res["main"].items():
         q = e["qaoa"].get(3, e["qaoa"].get("3"))
@@ -451,7 +587,20 @@ def write_summary(res, I, raw):
         for si, r in enumerate(q["runs"]):
             L.append(f"| {a} | {si} | {r['top1_set']} | {r['top1_prob']:.4f} | {r['top1_gap_pct_range']:.3f} | {r['p_opt']:.4f} "
                      f"| {r['best1024_gap_pct_range']:.3f} | {r['uniform_best1024_gap_pct_range']:.3f} |")
-    L += ["", "## QAOA by depth (mean ± sd over seeds)", "", "| α | p | ratio | P(opt) (× 1/4096) | near-opt mass (uniform) | top-1 | best of 1024 | uniform best of 1024 |", "|---|---|---|---|---|---|---|---|"]
+    L += ["", "## Objective improvements and seed variation (p=3)", "",
+          "Improvements are relative to the empty configuration. Top-1 ties use the mean objective improvement across all maximum-probability states; the smallest state index is only the display representative. "
+          "The uniform best-of-1,024 result is computed from its exact expected energy over independent uniform draws, not a single Monte Carlo sample. Seed entries are mean ± sample SD [bootstrap 95% CI].", "",
+          "| α | Expected improvement | Top-1 improvement | QAOA best of 1,024 | Uniform expected best-of-1,024 improvement | P(sample optimum) | P(improve empty) |",
+          "|---|---|---|---|---|---|---|"]
+    for a, e in res["main"].items():
+        q = e["qaoa"].get(3, e["qaoa"].get("3"))
+        L.append(f"| {a} | {seed_interval(q, 'expected_objective_improvement_from_empty')} "
+                 f"| {seed_interval(q, 'top1_objective_improvement_from_empty')} "
+                 f"| {seed_interval(q, 'best1024_objective_improvement_from_empty')} "
+                 f"| {q['uniform_best1024_expected_improvement_from_empty']:.6g} "
+                 f"| {seed_interval(q, 'probability_sampling_optimum')} "
+                 f"| {seed_interval(q, 'probability_improving_on_empty')} |")
+    L += ["", "## QAOA by depth (mean ± sd over seeds)", "", "| α | p | range-normalized score | P(opt) (× 1/4096) | near-opt mass (uniform) | top-1 | best of 1024 | uniform best of 1024 |", "|---|---|---|---|---|---|---|---|"]
     for a, e in res["main"].items():
         for p, q in e["qaoa"].items():
             L.append(f"| {a} | {p} | {q['approx_ratio']:.3f} ± {q['approx_ratio_sd']:.3f} | {q['p_opt']:.4f} ± {q['p_opt_sd']:.4f} ({q['p_opt_x_uniform']:.0f}×) "
@@ -479,11 +628,11 @@ def write_summary(res, I, raw):
     L += ["", "## Noise estimate (α=0.5)", "", "| p | 2q error | CNOTs | fidelity | P(opt) |", "|---|---|---|---|---|"]
     for r in res["noise"]["rows"]:
         L.append(f"| {r['p']} | {r['eps_2q']:.3f} | {r['cnot_count']} | {r['fidelity']:.3f} | {r['p_opt']:.4f} |")
-    open("outputs/summary.md", "w").write("\n".join(L) + "\n")
+    open(RESULTS_DIR / "summary.md", "w").write("\n".join(L) + "\n")
 
 
 if __name__ == "__main__":
     if "--figures-only" in sys.argv:
-        make_figures(json.load(open("outputs/results.json")))
+        make_figures(json.load(open(RESULTS_DIR / "results.json")))
     else:
         main()

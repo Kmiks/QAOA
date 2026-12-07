@@ -18,6 +18,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from model import CONTROLS, load_inputs, values, build, build_qubo, all_energies, T_REF
+from project_paths import OUTPUT_DIR, FIGURES_DIR
 
 ALPHAS = [0.2, 0.35, 0.5, 0.65, 0.8]
 I, raw = load_inputs()
@@ -113,7 +114,7 @@ ax.set_title("Every configuration: coverage vs. login time. Stars = exact optimu
 ax.grid(ls=":", alpha=0.5)
 ax.legend(loc="lower right", fontsize=9)
 plt.tight_layout()
-plt.savefig("figures/fig6_pareto.png", dpi=200)
+plt.savefig(FIGURES_DIR / "fig6_pareto.png", dpi=200)
 plt.close()
 
 # ---------------------------------------------------------------- A2. truncation check
@@ -174,7 +175,7 @@ for k in ["S_down_direct", "S_down_input_level", "seconds_up", "seconds_down"]:
               f"optimum changes at {r['value']} -> {r['new_optimum']}"))
 
 # ---------------------------------------------------------------- C. attack-IP circularity
-chk = json.load(open("outputs/attack_ip_check.json"))
+chk = json.load(open(OUTPUT_DIR / "attack_ip_check.json"))
 n_ato = chk["ato_logins"]
 alts = {"published_flag": V["rba_catch_IP"],
         "flagged_and_ip_seen_before_in_non_ato_row": chk["ato_flagged_ip_seen_before_non_ato"] / n_ato,
@@ -194,7 +195,8 @@ for nm, val in alts.items():
 out["attack_ip_sensitivity"] = ipres
 
 # ---------------------------------------------------------------- D. session-timeout cost scan
-lanl = json.load(open("outputs/lanl_params.json")) if os.path.exists("outputs/lanl_params.json") else {}
+lanl_path = OUTPUT_DIR / "lanl_params.json"
+lanl = json.load(open(lanl_path)) if lanl_path.exists() else {}
 ub = lanl.get("st_extra_reauth_per_login_upper_bound")
 top = max(2.0, 1.5 * ub) if ub else 2.0
 grid = sorted(set(np.round(np.concatenate([np.linspace(0, 0.2, 21), np.linspace(0.2, top, 60)]), 4)))
@@ -215,5 +217,5 @@ print(f"D. ST re-auth cost scanned 0..{top:.2f} (nominal {V['st_reauth']}, LANL 
 for a, r in st_scan.items():
     print(f"   alpha={a}: " + ("optimum identical at every value" if r is None else
           f"optimum differs from nominal up to {r['last_value_with_different_optimum']} -> {r['optimum_there']}"))
-json.dump(out, open("outputs/review_analyses.json", "w"), indent=2)
-print("Saved outputs/review_analyses.json, figures/fig6_pareto.png")
+json.dump(out, open(OUTPUT_DIR / "review_analyses.json", "w"), indent=2)
+print(f"Saved {OUTPUT_DIR / 'review_analyses.json'}, {FIGURES_DIR / 'fig6_pareto.png'}")

@@ -1,0 +1,257 @@
+{
+  "coverage_comparison": [
+    {
+      "alpha": 0.2,
+      "original_qubo": {
+        "optimal_configurations": [
+          "GF, AN"
+        ],
+        "tie_count": 1,
+        "optimal_energy": -0.12002480651852834,
+        "optimal_coverage_estimate": 0.813056914893617,
+        "optimal_friction_seconds": 3.1939932345146294
+      },
+      "independence_union": {
+        "optimal_configurations": [
+          "GF, AN"
+        ],
+        "tie_count": 1,
+        "optimal_energy": -0.1255545721238802,
+        "optimal_coverage": 0.8407057429203761,
+        "optimal_friction_seconds": 3.1939932345146294
+      },
+      "same_optimum": true,
+      "original_empty_to_optimum_energy_scale": 0.12002480651852834,
+      "bounded_empty_to_optimum_energy_scale": 0.1255545721238802
+    },
+    {
+      "alpha": 0.35,
+      "original_qubo": {
+        "optimal_configurations": [
+          "SA"
+        ],
+        "tie_count": 1,
+        "optimal_energy": -0.25599278979069284,
+        "optimal_coverage_estimate": 0.9613446808510638,
+        "optimal_friction_seconds": 7.428724477585798
+      },
+      "independence_union": {
+        "optimal_configurations": [
+          "GF, SA"
+        ],
+        "tie_count": 1,
+        "optimal_energy": -0.2603762500768535,
+        "optimal_coverage": 0.9845598044363966,
+        "optimal_friction_seconds": 7.774124443927873
+      },
+      "same_optimum": false,
+      "original_empty_to_optimum_energy_scale": 0.25599278979069284,
+      "bounded_empty_to_optimum_energy_scale": 0.2603762500768535
+    },
+    {
+      "alpha": 0.5,
+      "original_qubo": {
+        "optimal_configurations": [
+          "HT"
+        ],
+        "tie_count": 1,
+        "optimal_energy": -0.4241666666666667,
+        "optimal_coverage_estimate": 1.0,
+        "optimal_friction_seconds": 9.1
+      },
+      "independence_union": {
+        "optimal_configurations": [
+          "GF, SA"
+        ],
+        "tie_count": 1,
+        "optimal_energy": -0.4274955318521327,
+        "optimal_coverage": 0.9845598044363966,
+        "optimal_friction_seconds": 7.774124443927873
+      },
+      "same_optimum": false,
+      "original_empty_to_optimum_energy_scale": 0.4241666666666667,
+      "bounded_empty_to_optimum_energy_scale": 0.4274955318521327
+    },
+    {
+      "alpha": 0.65,
+      "original_qubo": {
+        "optimal_configurations": [
+          "HT"
+        ],
+        "tie_count": 1,
+        "optimal_energy": -0.5969166666666667,
+        "optimal_coverage_estimate": 1.0,
+        "optimal_friction_seconds": 9.1
+      },
+      "independence_union": {
+        "optimal_configurations": [
+          "HT"
+        ],
+        "tie_count": 1,
+        "optimal_energy": -0.5969166666666667,
+        "optimal_coverage": 1.0,
+        "optimal_friction_seconds": 9.1
+      },
+      "same_optimum": true,
+      "original_empty_to_optimum_energy_scale": 0.5969166666666667,
+      "bounded_empty_to_optimum_energy_scale": 0.5969166666666667
+    },
+    {
+      "alpha": 0.8,
+      "original_qubo": {
+        "optimal_configurations": [
+          "HT"
+        ],
+        "tie_count": 1,
+        "optimal_energy": -0.7696666666666667,
+        "optimal_coverage_estimate": 1.0,
+        "optimal_friction_seconds": 9.1
+      },
+      "independence_union": {
+        "optimal_configurations": [
+          "HT"
+        ],
+        "tie_count": 1,
+        "optimal_energy": -0.7696666666666667,
+        "optimal_coverage": 1.0,
+        "optimal_friction_seconds": 9.1
+      },
+      "same_optimum": true,
+      "original_empty_to_optimum_energy_scale": 0.7696666666666667,
+      "bounded_empty_to_optimum_energy_scale": 0.7696666666666667
+    }
+  ],
+  "coverage_by_control_count": [
+    {
+      "selected_controls": 0,
+      "original_mean": 0.0,
+      "original_min": 0.0,
+      "original_max": 0.0,
+      "independence_union_mean": 0.0,
+      "independence_union_min": 0.0,
+      "independence_union_max": 0.0
+    },
+    {
+      "selected_controls": 1,
+      "original_mean": 0.5717370261333545,
+      "original_min": 0.05,
+      "original_max": 1.0,
+      "independence_union_mean": 0.5717370261333545,
+      "independence_union_min": 0.050000000000000044,
+      "independence_union_max": 1.0
+    },
+    {
+      "selected_controls": 2,
+      "original_mean": 0.8225230374732354,
+      "original_min": 0.1925,
+      "original_max": 1.0,
+      "independence_union_mean": 0.8245936301294706,
+      "independence_union_min": 0.1925,
+      "independence_union_max": 1.0
+    },
+    {
+      "selected_controls": 3,
+      "original_mean": 0.7523580340196423,
+      "original_min": 0.04529868255319158,
+      "original_max": 0.9924999999999999,
+      "independence_union_mean": 0.9316764430643861,
+      "independence_union_min": 0.3816254618356331,
+      "independence_union_max": 1.0
+    },
+    {
+      "selected_controls": 4,
+      "original_mean": 0.3612420157725754,
+      "original_min": -1.3812269344680845,
+      "original_max": 0.9456577803503075,
+      "independence_union_mean": 0.9748728227688552,
+      "independence_union_min": 0.5943076112177017,
+      "independence_union_max": 1.0
+    },
+    {
+      "selected_controls": 5,
+      "original_mean": -0.3508250172679653,
+      "original_min": -3.2307580408510628,
+      "original_max": 0.8233158024297098,
+      "independence_union_mean": 0.9913601304944119,
+      "independence_union_min": 0.8147632834129728,
+      "independence_union_max": 1.0
+    },
+    {
+      "selected_controls": 6,
+      "original_mean": -1.3838430651019797,
+      "original_min": -5.497344877730498,
+      "original_max": 0.5917680465184356,
+      "independence_union_mean": 0.9972620503583014,
+      "independence_union_min": 0.923607950798347,
+      "independence_union_max": 1.0
+    },
+    {
+      "selected_controls": 7,
+      "original_mean": -2.7378121277294687,
+      "original_min": -7.546051360949175,
+      "original_max": -0.020239352055141158,
+      "independence_union_mean": 0.9992185823515815,
+      "independence_union_min": 0.9692782840185672,
+      "independence_union_max": 1.0
+    },
+    {
+      "selected_controls": 8,
+      "original_mean": -4.41273220515043,
+      "original_min": -9.723616383933399,
+      "original_max": -1.1207513605577955,
+      "independence_union_mean": 0.999807089993734,
+      "independence_union_min": 0.9887382962659108,
+      "independence_union_max": 1.0
+    },
+    {
+      "selected_controls": 9,
+      "original_mean": -6.408603297364867,
+      "original_min": -11.850504205222409,
+      "original_max": -2.72390202154272,
+      "independence_union_mean": 0.9999618819362922,
+      "independence_union_min": 0.996959339991796,
+      "independence_union_max": 1.0
+    },
+    {
+      "selected_controls": 10,
+      "original_mean": -8.725425404372777,
+      "original_min": -13.18225380004896,
+      "original_max": -5.614038590462123,
+      "independence_union_mean": 0.999994932497119,
+      "independence_union_min": 0.9997680882813573,
+      "independence_union_max": 1.0
+    },
+    {
+      "selected_controls": 11,
+      "original_mean": -11.363198526174159,
+      "original_min": -14.031380447089003,
+      "original_max": -9.461078349168764,
+      "independence_union_mean": 0.9999997217059375,
+      "independence_union_min": 0.9999966604712516,
+      "independence_union_max": 1.0
+    },
+    {
+      "selected_controls": 12,
+      "original_mean": -14.32192266276902,
+      "original_min": -14.32192266276902,
+      "original_max": -14.32192266276902,
+      "independence_union_mean": 1.0,
+      "independence_union_min": 1.0,
+      "independence_union_max": 1.0
+    }
+  ],
+  "configuration_count": 4096,
+  "original_negative_coverage_configurations": 3015,
+  "original_coverage_min": -14.32192266276902,
+  "original_coverage_max": 1.0,
+  "independence_coverage_min": 0.0,
+  "independence_coverage_max": 1.0,
+  "independence_assumptions": [
+    "Within each attack class, blocking events from selected controls are mutually independent.",
+    "The automated-guessing and account-takeover class probabilities are mixed using the saved w_auto.",
+    "The pA and pB control effects are treated as fixed; uncertainty in those effects is not propagated here.",
+    "Measured pairwise overlaps in the original model are not used in this alternative."
+  ],
+  "independence_union_equation": "w_auto * (1 - product_i(1-pA_i*x_i)) + (1-w_auto) * (1 - product_i(1-pB_i*x_i))",
+  "scope": "Exhaustive objective comparison only; the independence model is not a QUBO and was not run through QAOA."
+}

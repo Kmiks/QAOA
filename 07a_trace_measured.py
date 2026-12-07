@@ -13,14 +13,15 @@ import csv, json, zipfile
 import numpy as np
 import pandas as pd
 import polars as pl
+from project_paths import OUTPUT_DIR
 
-rows = [x for x in csv.DictReader(open("outputs/inputs_table.csv")) if x["source"] == "measured"]
+rows = [x for x in csv.DictReader(open(OUTPUT_DIR / "inputs_table.csv")) if x["source"] == "measured"]
 rng = np.random.default_rng(2026)
 pick = [rows[i] for i in sorted(rng.choice(len(rows), 10, replace=False))]
 names = [r["input"] for r in pick]
 print("Picked:", names)
-hp_json = json.load(open("outputs/honeypot_params.json"))
-rba_json = json.load(open("outputs/rba_params.json"))
+hp_json = json.load(open(OUTPUT_DIR / "honeypot_params.json"))
+rba_json = json.load(open(OUTPUT_DIR / "rba_params.json"))
 
 
 def json_value(name):
@@ -132,6 +133,6 @@ for r in pick:
     out.append({"input": n, "table": float(r["value"]), "json": jv, "json_path": where, "independent": iv, "match": ok})
     L.append(f"| {n} | {float(r['value']):.5f} | {jv:.5f} (`{where}`) | {iv:.5f} | {'yes' if ok else 'NO'} |")
     print(f"{n:18s} table {float(r['value']):.5f}  json {jv:.5f}  indep {iv:.5f}  {'OK' if ok else 'MISMATCH'}")
-open("outputs/provenance_trace.md", "w").write("\n".join(L) + "\n")
-json.dump(out, open("outputs/provenance_trace.json", "w"), indent=2)
-print("Saved outputs/provenance_trace.md")
+open(OUTPUT_DIR / "provenance_trace.md", "w").write("\n".join(L) + "\n")
+json.dump(out, open(OUTPUT_DIR / "provenance_trace.json", "w"), indent=2)
+print(f"Saved {OUTPUT_DIR / 'provenance_trace.md'}")

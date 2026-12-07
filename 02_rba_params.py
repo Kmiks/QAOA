@@ -30,9 +30,10 @@ Output: outputs/rba_params.json
 import sys, os, json, zipfile, hashlib
 import numpy as np
 import pandas as pd
+from project_paths import OUTPUT_DIR
 
-OUT = "outputs/rba_params.json"
-os.makedirs("outputs", exist_ok=True)
+OUT = OUTPUT_DIR / "rba_params.json"
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 RL_K, RL_WINDOW_MS = 5, 60 * 60 * 1000  # 5 failures within 1 hour
 
 USECOLS = ["Login Timestamp", "User ID", "Country", "ASN", "User Agent String",

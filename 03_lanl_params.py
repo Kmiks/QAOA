@@ -25,9 +25,10 @@ Output: outputs/lanl_params.json
 import sys, os, json
 import numpy as np
 import pandas as pd
+from project_paths import OUTPUT_DIR
 
-OUT = "outputs/lanl_params.json"
-os.makedirs("outputs", exist_ok=True)
+OUT = OUTPUT_DIR / "lanl_params.json"
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 IDLE_TIMEOUT_S = 15 * 60
 NEW_SESSION_GAP_S = 8 * 3600
 WARMUP_S = 7 * 86400

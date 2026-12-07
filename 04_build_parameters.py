@@ -12,9 +12,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from model import CONTROLS, NAMES, REFS, T_REF, load_inputs, values, build
+from project_paths import OUTPUT_DIR, FIGURES_DIR
 
-os.makedirs("outputs", exist_ok=True)
-os.makedirs("figures", exist_ok=True)
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
 # Which kind of evidence drives each control's S and C (for the table and figure)
 S_SRC = {"RL": "measured", "IP": "measured", "PW": "measured", "CA": "literature",
@@ -65,9 +66,9 @@ def main():
     json.dump({"controls": CONTROLS, "names": NAMES, "T_REF_s": T_REF,
                "S": S.tolist(), "C": C.tolist(), "R": R.tolist(), "F": F.tolist(),
                "pA_automated": pA, "pB_account_takeover": pB,
-               "inputs": I, "refs": REFS}, open("outputs/parameters.json", "w"), indent=2)
+               "inputs": I, "refs": REFS}, open(OUTPUT_DIR / "parameters.json", "w"), indent=2)
 
-    with open("outputs/inputs_table.csv", "w", newline="") as f:
+    with open(OUTPUT_DIR / "inputs_table.csv", "w", newline="") as f:
         wr = csv.writer(f)
         wr.writerow(["input", "value", "source", "reference", "url", "sensitivity_range", "note"])
         for k, v in I.items():
@@ -82,7 +83,7 @@ def main():
     lines += ["", f"S = w*p_automated + (1-w)*p_takeover with w = {V['w_auto']} (assumed). "
               f"C = expected seconds added per legitimate login / {T_REF:.0f} s.", "",
               "References:"] + [f"- {name}: {url}" for name, url in REFS.values()]
-    open("outputs/provenance_table.md", "w").write("\n".join(lines) + "\n")
+    open(OUTPUT_DIR / "provenance_table.md", "w").write("\n".join(lines) + "\n")
 
     # ---- figure 1 ---------------------------------------------------------------
     col = {"measured": "#1b7837", "literature": "#2166ac", "assumed": "#b2182b"}
@@ -107,14 +108,15 @@ def main():
                           Patch(color=col["literature"], label="published study"),
                           Patch(color=col["assumed"], label="assumed (no data)")], loc="upper left")
     plt.tight_layout()
-    plt.savefig("figures/fig1_parameters.png", dpi=200)
+    plt.savefig(FIGURES_DIR / "fig1_parameters.png", dpi=200)
 
     print("Control   S      C     | S source / C source")
     for i, c in enumerate(CONTROLS):
         print(f"{c:<6} {S[i]:6.3f} {C[i]:6.3f}   | {S_SRC[c]} / {C_SRC[c]}")
     nz = (np.abs(R) > 1e-6).sum(), (np.abs(F) > 1e-6).sum()
     print(f"Non-zero pairs: R={nz[0]}, F={nz[1]}")
-    print("Saved outputs/parameters.json, outputs/provenance_table.md, outputs/inputs_table.csv, figures/fig1_parameters.png")
+    print(f"Saved {OUTPUT_DIR / 'parameters.json'}, {OUTPUT_DIR / 'provenance_table.md'}, "
+          f"{OUTPUT_DIR / 'inputs_table.csv'}, {FIGURES_DIR / 'fig1_parameters.png'}")
 
 
 if __name__ == "__main__":

@@ -18,6 +18,9 @@ Units
 """
 import json, os
 import numpy as np
+from project_paths import OUTPUT_DIR
+
+MODEL_VERSION = "pairwise-baseline-1"
 
 CONTROLS = ["RL", "IP", "PW", "CA", "MFA", "HT", "DV", "GF", "AN", "SA", "EV", "ST"]
 NAMES = {
@@ -56,7 +59,9 @@ def _inp(value, source, ref=None, lo=None, hi=None, n=None, note=""):
     return {"value": value, "source": source, "ref": ref, "lo": lo, "hi": hi, "n": n, "note": note}
 
 
-def load_inputs(out_dir="outputs"):
+def load_inputs(out_dir=None):
+    if out_dir is None:
+        out_dir = OUTPUT_DIR
     hp = json.load(open(os.path.join(out_dir, "honeypot_params.json")))
     rba = json.load(open(os.path.join(out_dir, "rba_params.json")))
     lanl_path = os.path.join(out_dir, "lanl_params.json")
@@ -123,27 +128,55 @@ def load_inputs(out_dir="outputs"):
     return I, {"honeypot": hp, "rba": rba, "lanl": lanl}
 
 
+def _sample_rate(v, rng):
+    x = v["value"]
+    if v["source"] == "measured" and v["n"]:
+        k = x * v["n"]
+        return rng.beta(k + 1, v["n"] - k + 1)
+    if v["lo"] is not None and v["hi"] is not None and v["hi"] > v["lo"]:
+        return rng.uniform(v["lo"], v["hi"])
+    return x
+
+
+def _pairwise_marginal_keys(key):
+    for prefix in ("hp_", "rba_catch_", "rba_chal_"):
+        if key.startswith(prefix) and "-" in key[len(prefix):]:
+            return prefix, key[len(prefix):].split("-")
+    return None
+
+
+def frechet_bounds(p_i, p_j):
+    """Return the necessary lower and upper bounds for a Bernoulli joint rate."""
+    return max(0.0, p_i + p_j - 1.0), min(p_i, p_j)
+
+
 def sample_inputs(I, rng):
-    """One Monte Carlo draw. measured rates ~ Beta(k+1, n-k+1); others ~ U(lo, hi)."""
+    """Sample marginals, then pairwise joints clipped to their Fréchet bounds.
+
+    Pairwise feasibility is necessary but does not guarantee that all sampled
+    marginals and pairwise joints arise from one global joint distribution.
+    """
     J = {}
-    for k, v in I.items():
-        x = v["value"]
-        if v["source"] == "measured" and v["n"]:
-            kk = x * v["n"]
-            J[k] = rng.beta(kk + 1, v["n"] - kk + 1)
-        elif v["lo"] is not None and v["hi"] is not None and v["hi"] > v["lo"]:
-            J[k] = rng.uniform(v["lo"], v["hi"])
+    pairwise_keys = []
+    for key, value in I.items():
+        if _pairwise_marginal_keys(key):
+            pairwise_keys.append(key)
         else:
-            J[k] = x
-    # keep pairwise joints consistent with perturbed marginals
-    for k in list(J):
-        for pre in ["hp_", "rba_catch_", "rba_chal_"]:
-            if k.startswith(pre) and "-" in k[len(pre):]:
-                a, b = k[len(pre):].split("-")
-                ka, kb = pre + a, pre + b
-                if ka in I and kb in I and I[ka]["value"] > 0 and I[kb]["value"] > 0:
-                    scale = np.sqrt((J[ka] / I[ka]["value"]) * (J[kb] / I[kb]["value"]))
-                    J[k] = min(I[k]["value"] * scale, J[ka], J[kb])
+            J[key] = _sample_rate(value, rng)
+
+    for key in pairwise_keys:
+        J[key] = _sample_rate(I[key], rng)
+
+    for key in pairwise_keys:
+        parsed = _pairwise_marginal_keys(key)
+        if parsed is None:
+            continue
+        prefix, (a, b) = parsed
+        marginal_a, marginal_b = prefix + a, prefix + b
+        if marginal_a not in J or marginal_b not in J:
+            continue
+        lower, upper = frechet_bounds(J[marginal_a], J[marginal_b])
+        J[key] = float(np.clip(J[key], lower, upper))
     return J
 
 

@@ -1,0 +1,305 @@
+{
+  "experiment_id": "postfix-sensitivity-v1",
+  "model_version": "pairwise-baseline-1",
+  "sampler_version": "marginals-first-frechet-clipping-v1",
+  "sampler": "marginals sampled first; pairwise joints clipped to both Frechet bounds",
+  "seed": 651999,
+  "draws": 1000,
+  "alphas": [
+    0.2,
+    0.35,
+    0.5,
+    0.65,
+    0.8
+  ],
+  "sensitivity": {
+    "0.2": {
+      "nominal_optimum": "GF, AN",
+      "share_draws_same_optimum": 0.469,
+      "most_common_optima": [
+        {
+          "configuration": "GF, AN",
+          "draws": 469,
+          "share": 0.469
+        },
+        {
+          "configuration": "PW, GF",
+          "draws": 246,
+          "share": 0.246
+        },
+        {
+          "configuration": "HT",
+          "draws": 130,
+          "share": 0.13
+        },
+        {
+          "configuration": "GF",
+          "draws": 54,
+          "share": 0.054
+        },
+        {
+          "configuration": "RL, IP, GF",
+          "draws": 35,
+          "share": 0.035
+        },
+        {
+          "configuration": "SA",
+          "draws": 32,
+          "share": 0.032
+        },
+        {
+          "configuration": "RL, GF",
+          "draws": 22,
+          "share": 0.022
+        },
+        {
+          "configuration": "GF, SA",
+          "draws": 11,
+          "share": 0.011
+        },
+        {
+          "configuration": "RL, GF, AN",
+          "draws": 1,
+          "share": 0.001
+        }
+      ]
+    },
+    "0.35": {
+      "nominal_optimum": "SA",
+      "share_draws_same_optimum": 0.025,
+      "most_common_optima": [
+        {
+          "configuration": "HT",
+          "draws": 374,
+          "share": 0.374
+        },
+        {
+          "configuration": "GF, AN",
+          "draws": 248,
+          "share": 0.248
+        },
+        {
+          "configuration": "GF, SA",
+          "draws": 177,
+          "share": 0.177
+        },
+        {
+          "configuration": "PW, GF",
+          "draws": 143,
+          "share": 0.143
+        },
+        {
+          "configuration": "RL, IP, GF",
+          "draws": 26,
+          "share": 0.026
+        },
+        {
+          "configuration": "SA",
+          "draws": 25,
+          "share": 0.025
+        },
+        {
+          "configuration": "PW, GF, AN",
+          "draws": 3,
+          "share": 0.003
+        },
+        {
+          "configuration": "IP, PW, GF",
+          "draws": 2,
+          "share": 0.002
+        },
+        {
+          "configuration": "IP, AN",
+          "draws": 1,
+          "share": 0.001
+        },
+        {
+          "configuration": "RL, GF, AN",
+          "draws": 1,
+          "share": 0.001
+        }
+      ]
+    },
+    "0.5": {
+      "nominal_optimum": "HT",
+      "share_draws_same_optimum": 0.594,
+      "most_common_optima": [
+        {
+          "configuration": "HT",
+          "draws": 594,
+          "share": 0.594
+        },
+        {
+          "configuration": "GF, SA",
+          "draws": 271,
+          "share": 0.271
+        },
+        {
+          "configuration": "GF, AN",
+          "draws": 52,
+          "share": 0.052
+        },
+        {
+          "configuration": "HT, GF",
+          "draws": 22,
+          "share": 0.022
+        },
+        {
+          "configuration": "PW, SA",
+          "draws": 21,
+          "share": 0.021
+        },
+        {
+          "configuration": "PW, GF",
+          "draws": 18,
+          "share": 0.018
+        },
+        {
+          "configuration": "SA",
+          "draws": 7,
+          "share": 0.007
+        },
+        {
+          "configuration": "RL, IP, GF",
+          "draws": 5,
+          "share": 0.005
+        },
+        {
+          "configuration": "RL, SA",
+          "draws": 3,
+          "share": 0.003
+        },
+        {
+          "configuration": "IP, PW, GF",
+          "draws": 2,
+          "share": 0.002
+        }
+      ]
+    },
+    "0.65": {
+      "nominal_optimum": "HT",
+      "share_draws_same_optimum": 0.613,
+      "most_common_optima": [
+        {
+          "configuration": "HT",
+          "draws": 613,
+          "share": 0.613
+        },
+        {
+          "configuration": "HT, GF",
+          "draws": 202,
+          "share": 0.202
+        },
+        {
+          "configuration": "GF, SA",
+          "draws": 122,
+          "share": 0.122
+        },
+        {
+          "configuration": "MFA, GF",
+          "draws": 35,
+          "share": 0.035
+        },
+        {
+          "configuration": "PW, SA",
+          "draws": 20,
+          "share": 0.02
+        },
+        {
+          "configuration": "IP, SA",
+          "draws": 3,
+          "share": 0.003
+        },
+        {
+          "configuration": "AN, SA",
+          "draws": 1,
+          "share": 0.001
+        },
+        {
+          "configuration": "GF, AN",
+          "draws": 1,
+          "share": 0.001
+        },
+        {
+          "configuration": "IP, AN",
+          "draws": 1,
+          "share": 0.001
+        },
+        {
+          "configuration": "MFA",
+          "draws": 1,
+          "share": 0.001
+        }
+      ]
+    },
+    "0.8": {
+      "nominal_optimum": "HT",
+      "share_draws_same_optimum": 0.329,
+      "most_common_optima": [
+        {
+          "configuration": "HT, GF",
+          "draws": 586,
+          "share": 0.586
+        },
+        {
+          "configuration": "HT",
+          "draws": 329,
+          "share": 0.329
+        },
+        {
+          "configuration": "MFA, GF",
+          "draws": 65,
+          "share": 0.065
+        },
+        {
+          "configuration": "GF, SA",
+          "draws": 15,
+          "share": 0.015
+        },
+        {
+          "configuration": "IP, SA",
+          "draws": 2,
+          "share": 0.002
+        },
+        {
+          "configuration": "PW, SA",
+          "draws": 2,
+          "share": 0.002
+        },
+        {
+          "configuration": "PW, HT",
+          "draws": 1,
+          "share": 0.001
+        }
+      ]
+    }
+  },
+  "global_joint_feasibility_diagnostic": {
+    "feasible": true,
+    "status": "feasible",
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "states": 4096,
+    "pairwise_bounds_pass": true,
+    "pairwise_violations": []
+  },
+  "diagnostic_scope": "12 variables; singleton objectives S and pairwise joint terms R; diagnostic only",
+  "execution_environment": {
+    "python_version": "3.12.10",
+    "platform": "Windows",
+    "platform_release": "11",
+    "machine_architecture": "AMD64",
+    "dependencies": {
+      "numpy": "2.2.6",
+      "scipy": "1.16.3",
+      "pandas": "2.3.3",
+      "polars": "1.35.2",
+      "matplotlib": "3.10.8",
+      "qiskit": "2.6.2"
+    },
+    "lanl_measured": true
+  },
+  "baseline_reference": {
+    "path": "outputs/results.json",
+    "sensitivity_status": "generated with the unfixed legacy sampler; retained unchanged"
+  }
+}

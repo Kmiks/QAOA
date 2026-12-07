@@ -24,6 +24,9 @@ Output: outputs/attack_ip_check.json
 import sys, json, zipfile
 import numpy as np
 import pandas as pd
+from project_paths import OUTPUT_DIR
+
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 path = sys.argv[1] if len(sys.argv) > 1 else "data/rba-dataset.zip"
 z = zipfile.ZipFile(path)
@@ -83,5 +86,5 @@ res = {
 }
 for k, v in res.items():
     print(f"{k}: {v}")
-json.dump(res, open("outputs/attack_ip_check.json", "w"), indent=2)
-print("Saved outputs/attack_ip_check.json")
+json.dump(res, open(OUTPUT_DIR / "attack_ip_check.json", "w"), indent=2)
+print(f"Saved {OUTPUT_DIR / 'attack_ip_check.json'}")

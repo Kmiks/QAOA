@@ -8,3 +8,5 @@ data/*.zip
 data/*.tar.gz
 data/*.bz2
 data/*.download
+experiments/*/
+README.pdf
